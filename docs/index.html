@@ -164,12 +164,12 @@
         <div class="panel">
           <h2><span class="nokta" style="background:var(--kirmizi)"></span>Sabit süreli ışık</h2>
           <canvas id="c-sabit" width="320" height="320"></canvas>
-          <div class="sayac"><span>Şu an bekleyen</span><b id="s-sabit">0</b></div>
+          <div class="sayac"><span>Ortalama bekleyen araç</span><b id="s-sabit">0</b></div>
         </div>
         <div class="panel">
           <h2><span class="nokta" style="background:var(--yesil)"></span>Yapay zekâ</h2>
           <canvas id="c-akilli" width="320" height="320"></canvas>
-          <div class="sayac"><span>Şu an bekleyen</span><b id="s-akilli">0</b></div>
+          <div class="sayac"><span>Ortalama bekleyen araç</span><b id="s-akilli">0</b></div>
         </div>
       </div>
       <div class="sahne-alt">
@@ -307,7 +307,7 @@
     const c = document.getElementById(canvasId), x = c.getContext("2d");
     return {
       c, x, akilli, sayac: document.getElementById(sayacId),
-      araclar: [], faz: 0, sure: 0, sari: 0,
+      araclar: [], faz: 0, sure: 0, sari: 0, toplam: 0, adimSay: 0,
       bekleyen() { return this.araclar.filter(a => a.v === 0).length; },
       kuyruk(f) { return this.araclar.filter(a => YONLER[a.y].faz === f && a.v === 0).length; },
       adim() {
@@ -331,6 +331,7 @@
           a.p = Math.max(a.p, ileri);
         }
         this.araclar = this.araclar.filter(a => a.p < W + 20);
+        this.toplam += this.bekleyen(); this.adimSay++;
       },
       ekle(y) { this.araclar.push({ y, p: -10, v: 1 }); },
       ciz() {
@@ -364,7 +365,7 @@
           }
           g.fillRect(px - w / 2, py - h / 2, w, h);
         }
-        this.sayac.textContent = this.bekleyen();
+        this.sayac.textContent = (this.toplam / Math.max(1, this.adimSay)).toFixed(1).replace('.', ',');
       },
     };
   }
