@@ -1,0 +1,15 @@
+<routes>
+  <vType id="araba" vClass="passenger"/>
+  <flow id="bati_dogu" type="araba" begin="0" end="3600" from="bati_giris" to="dogu_cikis" vehsPerHour="600" departLane="best" departSpeed="max"/>
+  <flow id="bati_kuzey" type="araba" begin="0" end="3600" from="bati_giris" to="kuzey_cikis" vehsPerHour="100" departLane="best" departSpeed="max"/>
+  <flow id="bati_guney" type="araba" begin="0" end="3600" from="bati_giris" to="guney_cikis" vehsPerHour="100" departLane="best" departSpeed="max"/>
+  <flow id="dogu_bati" type="araba" begin="0" end="3600" from="dogu_giris" to="bati_cikis" vehsPerHour="600" departLane="best" departSpeed="max"/>
+  <flow id="dogu_kuzey" type="araba" begin="0" end="3600" from="dogu_giris" to="kuzey_cikis" vehsPerHour="100" departLane="best" departSpeed="max"/>
+  <flow id="dogu_guney" type="araba" begin="0" end="3600" from="dogu_giris" to="guney_cikis" vehsPerHour="100" departLane="best" departSpeed="max"/>
+  <flow id="kuzey_guney" type="araba" begin="0" end="3600" from="kuzey_giris" to="guney_cikis" vehsPerHour="160" departLane="best" departSpeed="max"/>
+  <flow id="kuzey_bati" type="araba" begin="0" end="3600" from="kuzey_giris" to="bati_cikis" vehsPerHour="80" departLane="best" departSpeed="max"/>
+  <flow id="kuzey_dogu" type="araba" begin="0" end="3600" from="kuzey_giris" to="dogu_cikis" vehsPerHour="80" departLane="best" departSpeed="max"/>
+  <flow id="guney_kuzey" type="araba" begin="0" end="3600" from="guney_giris" to="kuzey_cikis" vehsPerHour="160" departLane="best" departSpeed="max"/>
+  <flow id="guney_bati" type="araba" begin="0" end="3600" from="guney_giris" to="bati_cikis" vehsPerHour="80" departLane="best" departSpeed="max"/>
+  <flow id="guney_dogu" type="araba" begin="0" end="3600" from="guney_giris" to="dogu_cikis" vehsPerHour="80" departLane="best" departSpeed="max"/>
+</routes>

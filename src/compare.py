@@ -1,0 +1,45 @@
+"""Sabit sureli isik ile yapay zekayi AYNI trafikte kiyaslar.
+Calistir:  python src\\compare.py
+Olcu: her aracin yolculuk boyunca toplam bekleme suresi (SUMO tripinfo).
+"""
+import xml.etree.ElementTree as ET
+
+import matplotlib.pyplot as plt
+from sumo_rl import SumoEnvironment
+from stable_baselines3 import DQN
+
+from ayarlar import ORTAM
+
+
+def calistir(ad, model=None):
+    env = SumoEnvironment(**ORTAM, sumo_seed=42, fixed_ts=(model is None),
+                          additional_sumo_cmd=f"--tripinfo-output results/{ad}_trip.xml")
+    obs, _ = env.reset()
+    bitti = False
+    while not bitti:
+        aksiyon = model.predict(obs, deterministic=True)[0] if model else 0
+        obs, _, term, trunc, _ = env.step(aksiyon)
+        bitti = term or trunc
+    env.close()
+    araclar = ET.parse(f"results/{ad}_trip.xml").getroot().findall("tripinfo")
+    bekleme = [float(a.get("waitingTime")) for a in araclar]
+    sure = [float(a.get("duration")) for a in araclar]
+    return bekleme, sum(bekleme) / len(bekleme), sum(sure) / len(sure), len(araclar)
+
+
+sabit_b, sabit_ort, sabit_sure, sabit_n = calistir("sabit")
+ajan_b, ajan_ort, ajan_sure, ajan_n = calistir("ajan", DQN.load("models/dqn_kavsak"))
+
+print(f"Sabit isik : ort. bekleme {sabit_ort:6.1f} sn | ort. yolculuk {sabit_sure:6.1f} sn | {sabit_n} arac gecti")
+print(f"Yapay zeka : ort. bekleme {ajan_ort:6.1f} sn | ort. yolculuk {ajan_sure:6.1f} sn | {ajan_n} arac gecti")
+print(f"Bekleme iyilesmesi: %{(sabit_ort - ajan_ort) / sabit_ort * 100:.1f}")
+
+plt.figure(figsize=(8, 4.5))
+plt.bar(["Sabit sureli isik", "Yapay zeka (DQN)"], [sabit_ort, ajan_ort], color=["#999999", "#2a7ab9"])
+for i, v in enumerate([sabit_ort, ajan_ort]):
+    plt.text(i, v, f"{v:.1f} sn", ha="center", va="bottom")
+plt.ylabel("Arac basi ortalama bekleme (sn)")
+plt.title("Kavsak: sabit isik vs yapay zeka")
+plt.tight_layout()
+plt.savefig("results/karsilastirma.png", dpi=150)
+print("Grafik: results/karsilastirma.png")

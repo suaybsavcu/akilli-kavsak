@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akıllı Kavşak Diyarbakır: yapay zekâ ile trafik ışığı</title>
+<meta name="description" content="Pekiştirmeli öğrenme ile trafik ışığını anlık trafiğe göre yöneten yapay zekâ. Simülasyonda araç başı bekleme süresi %56,8 azaldı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --beton: #E4E6E3;
+    --beton-koyu: #D3D6D2;
+    --asfalt: #23272B;
+    --gri: #5F666C;
+    --serit: #F2B705;
+    --kirmizi: #D7263D;
+    --yesil: #1B9E5A;
+    --olcu: 1rem;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--beton);
+    color: var(--asfalt);
+    font-family: "Overpass", system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--serit); outline-offset: 3px; }
+
+  .kap { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+  .metin { max-width: 40rem; }
+
+  /* ust cubuk */
+  header.ust { padding: 1.25rem 0; }
+  header.ust .kap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .logo { font-weight: 900; font-size: 1.15rem; letter-spacing: -0.01em; text-decoration: none; display: flex; align-items: center; gap: .6rem; }
+  .logo-isik { display: inline-flex; flex-direction: column; gap: 2px; background: var(--asfalt); padding: 3px; border-radius: 4px; }
+  .logo-isik i { width: 7px; height: 7px; border-radius: 50%; background: #444; }
+  .logo-isik i:first-child { background: var(--kirmizi); }
+  .logo-isik i:last-child { background: var(--yesil); }
+  nav.menu { display: flex; gap: 1.5rem; font-weight: 600; font-size: .95rem; }
+  nav.menu a { text-decoration: none; }
+  nav.menu a:hover { text-decoration: underline; text-decoration-color: var(--serit); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+  /* hero */
+  .hero { padding: 2.5rem 0 4rem; }
+  .hero .kap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3rem; align-items: center; }
+  h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.04; font-weight: 900; letter-spacing: -0.025em; margin: 0 0 1.25rem; }
+  .giris { font-size: 1.2rem; color: var(--gri); margin: 0 0 2rem; max-width: 32rem; }
+  .butonlar { display: flex; gap: .75rem; flex-wrap: wrap; }
+  .buton { display: inline-block; padding: .8rem 1.3rem .7rem; font-weight: 800; text-decoration: none; border-radius: 6px; border: 2px solid var(--asfalt); }
+  .buton.dolu { background: var(--asfalt); color: var(--beton); }
+  .buton:hover { background: var(--serit); color: var(--asfalt); border-color: var(--serit); }
+
+  /* canli kavsak */
+  .sahne { background: var(--asfalt); border-radius: 10px; padding: 1rem; color: var(--beton); }
+  .sahne-ust { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .panel h2 { font-size: .95rem; font-weight: 800; margin: 0 0 .5rem; display: flex; align-items: center; gap: .45rem; }
+  .nokta { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 6px; background: #2E3338; }
+  .sayac { display: flex; justify-content: space-between; font-size: .85rem; margin-top: .5rem; color: #B9BEC2; }
+  .sayac b { color: var(--beton); font-size: 1.05rem; }
+  .sahne-alt { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .9rem; font-size: .8rem; color: #9AA0A5; }
+  .sahne-alt button { font: inherit; font-weight: 700; color: var(--beton); background: transparent; border: 1px solid #5A6066; border-radius: 4px; padding: .3rem .7rem; cursor: pointer; }
+
+  /* serit bolucu: yol cizgisi */
+  .serit { height: 6px; background: repeating-linear-gradient(90deg, var(--serit) 0 48px, transparent 48px 80px); margin: 0; border: 0; }
+
+  section { padding: 4.5rem 0; }
+  h2.baslik { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 1rem; }
+  p { margin: 0 0 1rem; }
+  .soluk { color: var(--gri); }
+
+  /* sonuc */
+  .olcumler { margin-top: 2.5rem; display: grid; gap: 2.5rem; }
+  .olcum h3 { font-size: 1.1rem; font-weight: 800; margin: 0 0 .9rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .olcum h3 span { color: var(--yesil); }
+  .cubuk { display: grid; grid-template-columns: 9.5rem 1fr; align-items: center; gap: .75rem; margin-bottom: .5rem; font-size: .95rem; }
+  .cubuk .ray { background: var(--beton-koyu); height: 2.1rem; border-radius: 4px; overflow: hidden; }
+  .cubuk .dolgu { height: 100%; display: flex; align-items: center; justify-content: flex-end; padding-right: .6rem; font-weight: 800; color: #fff; border-radius: 4px; }
+  .dolgu.sabit { background: var(--kirmizi); }
+  .dolgu.ai { background: var(--yesil); }
+  .kosul { margin-top: 2rem; font-size: .95rem; }
+
+  /* adimlar */
+  .koyu { background: var(--asfalt); color: var(--beton); }
+  .koyu .soluk { color: #A9AFB4; }
+  .adimlar { list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; counter-reset: adim; }
+  .adimlar li { counter-increment: adim; border-top: 4px solid var(--serit); padding-top: 1rem; }
+  .adimlar li::before { content: counter(adim); font-size: 2.4rem; font-weight: 900; line-height: 1; display: block; margin-bottom: .6rem; color: var(--serit); }
+  .adimlar h3 { margin: 0 0 .4rem; font-size: 1.1rem; font-weight: 800; }
+  .adimlar p { font-size: .95rem; color: #C3C8CC; margin: 0; }
+
+  /* durust notlar */
+  .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .liste { padding-left: 1.2rem; margin: 0; }
+  .liste li { margin-bottom: .7rem; }
+
+  /* yol haritasi */
+  .harita { list-style: none; margin: 2.5rem 0 0; padding: 0; position: relative; }
+  .harita::before { content: ""; position: absolute; left: 11px; top: 6px; bottom: 6px; width: 3px; background: repeating-linear-gradient(180deg, var(--asfalt) 0 14px, transparent 14px 24px); }
+  .harita li { position: relative; padding: 0 0 1.75rem 3rem; }
+  .harita li::before { content: ""; position: absolute; left: 0; top: .2rem; width: 25px; height: 25px; border-radius: 50%; background: var(--beton); border: 3px solid var(--asfalt); }
+  .harita li.bitti::before { background: var(--yesil); border-color: var(--yesil); }
+  .harita li.siradaki::before { background: var(--serit); border-color: var(--serit); }
+  .harita h3 { margin: 0 0 .2rem; font-size: 1.1rem; font-weight: 800; }
+  .harita p { margin: 0; color: var(--gri); max-width: 38rem; }
+  .durum { font-size: .85rem; font-weight: 700; color: var(--gri); }
+
+  /* belediye */
+  .pilot { background: var(--serit); border-radius: 10px; padding: 2.5rem; display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem; }
+  .pilot .liste li { margin-bottom: .5rem; }
+
+  footer { padding: 3rem 0; font-size: .95rem; }
+  footer .kap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .hero .kap, .iki, .pilot { grid-template-columns: 1fr; }
+    .adimlar { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .adimlar { grid-template-columns: 1fr; }
+    .cubuk { grid-template-columns: 1fr; gap: .25rem; }
+    nav.menu { gap: 1rem; }
+    .pilot { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="ust">
+  <div class="kap">
+    <a class="logo" href="#"><span class="logo-isik" aria-hidden="true"><i></i><i></i><i></i></span>Akıllı Kavşak</a>
+    <nav class="menu" aria-label="Sayfa içi">
+      <a href="#sonuc">Sonuç</a>
+      <a href="#nasil">Nasıl çalışır</a>
+      <a href="#yol">Yol haritası</a>
+      <a href="https://github.com/suaybsavcu/akilli-kavsak">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" style="padding-top:2.5rem">
+  <div class="kap">
+    <div>
+      <h1>Kırmızıda boşuna bekleyen araç kalmasın.</h1>
+      <p class="giris">Diyarbakır kavşakları için, ışık süresini anlık trafiğe göre kendisi ayarlayan bir yapay zekâ. Simülasyonda araç başı bekleme süresini yarıdan fazla azalttı.</p>
+      <div class="butonlar">
+        <a class="buton dolu" href="#sonuc">Sonuçları gör</a>
+        <a class="buton" href="https://github.com/suaybsavcu/akilli-kavsak">Kodu incele</a>
+      </div>
+    </div>
+
+    <div class="sahne" role="img" aria-label="Yan yana iki kavşak animasyonu: solda sabit süreli ışık, sağda trafiğe göre karar veren ışık. Aynı trafik akarken sağdaki kavşakta daha az araç bekliyor.">
+      <div class="sahne-ust">
+        <div class="panel">
+          <h2><span class="nokta" style="background:var(--kirmizi)"></span>Sabit süreli ışık</h2>
+          <canvas id="c-sabit" width="320" height="320"></canvas>
+          <div class="sayac"><span>Şu an bekleyen</span><b id="s-sabit">0</b></div>
+        </div>
+        <div class="panel">
+          <h2><span class="nokta" style="background:var(--yesil)"></span>Yapay zekâ</h2>
+          <canvas id="c-akilli" width="320" height="320"></canvas>
+          <div class="sayac"><span>Şu an bekleyen</span><b id="s-akilli">0</b></div>
+        </div>
+      </div>
+      <div class="sahne-alt">
+        <span>Temsili animasyon. İki kavşağa aynı araçlar geliyor; gerçek ölçüm aşağıda.</span>
+        <button id="oynat" type="button">Durdur</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="serit">
+
+<section id="sonuc">
+  <div class="kap">
+    <div class="metin">
+      <h2 class="baslik">Aynı trafik, iki farklı ışık</h2>
+      <p class="soluk">Bir saatlik trafik, SUMO simülatöründe iki kez oynatıldı: bir kez sabit süreli programla, bir kez yapay zekâyla. Araçlar, geliş saatleri ve yönleri birebir aynı.</p>
+    </div>
+
+    <div class="olcumler">
+      <div class="olcum">
+        <h3>Araç başı ortalama bekleme <span>%56,8 daha az</span></h3>
+        <div class="cubuk"><span>Sabit süreli ışık</span><div class="ray"><div class="dolgu sabit" style="width:100%">52,1 sn</div></div></div>
+        <div class="cubuk"><span>Yapay zekâ</span><div class="ray"><div class="dolgu ai" style="width:43.2%">22,5 sn</div></div></div>
+      </div>
+      <div class="olcum">
+        <h3>Ortalama yolculuk süresi <span>%29,8 daha kısa</span></h3>
+        <div class="cubuk"><span>Sabit süreli ışık</span><div class="ray"><div class="dolgu sabit" style="width:100%">106,6 sn</div></div></div>
+        <div class="cubuk"><span>Yapay zekâ</span><div class="ray"><div class="dolgu ai" style="width:70.2%">74,8 sn</div></div></div>
+      </div>
+      <div class="olcum">
+        <h3>Bir saatte kavşaktan geçen araç <span>69 araç daha fazla</span></h3>
+        <div class="cubuk"><span>Sabit süreli ışık</span><div class="ray"><div class="dolgu sabit" style="width:96.8%">2120</div></div></div>
+        <div class="cubuk"><span>Yapay zekâ</span><div class="ray"><div class="dolgu ai" style="width:100%">2189</div></div></div>
+      </div>
+    </div>
+
+    <p class="kosul soluk metin">Kavşak modeli: iki yönlü ana bulvar (2 şerit) ve iki yan yol (1 şerit), saatte yaklaşık 2240 araç. Ölçü, simülatörün her araç için kaydettiği yolculuk kaydından hesaplandı.</p>
+  </div>
+</section>
+
+<section id="nasil" class="koyu">
+  <div class="kap">
+    <div class="metin">
+      <h2 class="baslik">Nasıl çalışır?</h2>
+      <p class="soluk">Sabit süreli ışık, yolda kimse olmasa da sırası gelen yöne yeşil yakar. Bu sistem önce kavşağa bakar, sonra karar verir.</p>
+    </div>
+    <ol class="adimlar">
+      <li><h3>Kavşağın dijital ikizi</h3><p>Kavşak; şeritleri, yönleri ve gelen trafikle birlikte SUMO trafik simülatöründe kurulur.</p></li>
+      <li><h3>Deneyerek öğrenme</h3><p>Yapay zekâ binlerce sanal saat boyunca ışığı yönetir. Bekleme azaldıkça ödül alır, arttıkça ceza.</p></li>
+      <li><h3>Her 10 saniyede karar</h3><p>Hangi yönde kaç araç beklediğine bakar ve yeşili oraya verir. En az 10 sn yeşil ve 3 sn sarı kuralına uyar.</p></li>
+      <li><h3>Adil kıyas</h3><p>Eğitilen model, aynı trafikte sabit programla yarıştırılır ve sonuç araç araç ölçülür.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="kap iki">
+    <div>
+      <h2 class="baslik">Bu sonuç ne anlama geliyor, ne anlamıyor</h2>
+      <p class="soluk">Bir belediyenin karar verebilmesi için sınırların da açıkça bilinmesi gerekir.</p>
+    </div>
+    <ul class="liste">
+      <li>Sonuç <b>simülasyondan</b> geliyor, sahada henüz ölçülmedi.</li>
+      <li>Kavşak <b>sadeleştirilmiş</b> bir model. Gerçek kavşağın haritası çok parçalı olduğu için birebir kurulamadı.</li>
+      <li>Trafik sayıları <b>varsayım</b>. Gerçek sayım verisiyle kalibre edilmesi gerekiyor.</li>
+      <li>Kıyaslanan sabit program, simülatörün varsayılan ayarı. Sahada iyi ayarlanmış bir programa karşı fark daha küçük olabilir.</li>
+    </ul>
+  </div>
+</section>
+
+<hr class="serit">
+
+<section id="yol">
+  <div class="kap">
+    <div class="metin">
+      <h2 class="baslik">Yol haritası</h2>
+      <p class="soluk">Simülasyondan sahaya, adım adım.</p>
+    </div>
+    <ol class="harita">
+      <li class="bitti"><span class="durum">Tamamlandı</span><h3>Tek kavşak prototipi</h3><p>Yapay zekâ, simülasyonda bekleme süresini %56,8 azalttı.</p></li>
+      <li class="siradaki"><span class="durum">Sırada</span><h3>Klasik yöntemlerle kıyas</h3><p>Max Pressure ve trafiğe duyarlı (aktüe) sinyallere karşı test; sabah, akşam ve gece senaryoları.</p></li>
+      <li><h3>Gerçek kavşak ve gerçek veri</h3><p>Kavşağın gerçek geometrisi ve sayım verisiyle modelin kalibrasyonu.</p></li>
+      <li><h3>Kamerayla araç sayımı ve arıza alarmı</h3><p>Görüntüden araç ve kuyruk tespiti; çalışmayan sinyal için anında uyarı.</p></li>
+      <li><h3>Belediyeyle tek kavşakta pilot</h3><p>Seçilen bir kavşakta, mevcut sisteme paralel ve izlemeli deneme.</p></li>
+      <li><h3>Ardışık kavşaklar</h3><p>Bir caddedeki ışıkların birlikte çalışması: yeşil dalga.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="kap">
+    <div class="pilot">
+      <div>
+        <h2 class="baslik">Belediyeyle pilot için gerekenler</h2>
+        <p>Tek bir kavşakla başlamak yeterli. Sistem önce izleme modunda çalışır, ışığa dokunmadan ne önerdiğini kaydeder.</p>
+      </div>
+      <ul class="liste">
+        <li>Pilot kavşağın mevcut sinyal planı</li>
+        <li>Kavşağa ait araç sayım verisi ya da kamera kayıtları</li>
+        <li>Ulaşım dairesinden teknik bir muhatap</li>
+        <li>Sonuçların birlikte değerlendirileceği 4–8 haftalık bir takvim</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="kap">
+    <span><b>Şuayb Savcu</b>, AI Developer, Diyarbakır</span>
+    <a href="https://github.com/suaybsavcu">github.com/suaybsavcu</a>
+  </div>
+</footer>
+
+<script>
+/* Temsili kavşak animasyonu: iki kavşağa aynı araçlar gelir.
+   Sol: sabit süreli (her yöne eşit). Sağ: kuyruğa bakarak karar verir. */
+(function () {
+  const RENK = { yol: "#3B4147", cizgi: "#F2B705", arac: "#E4E6E3", bekleyen: "#F08C3A", kirmizi: "#D7263D", yesil: "#1B9E5A", sari: "#F2B705" };
+  const W = 320, M = W / 2, SERIT = 16, DUR = M - 30, ARALIK = 15, HIZ = 1.6;
+  // yonler: ana bulvar (bati->dogu, dogu->bati) yogun, yan yollar seyrek
+  const YONLER = [
+    { ad: "B", eksen: "x", isaret: 1, oran: 0.050, faz: 0 },
+    { ad: "D", eksen: "x", isaret: -1, oran: 0.050, faz: 0 },
+    { ad: "K", eksen: "y", isaret: 1, oran: 0.016, faz: 1 },
+    { ad: "G", eksen: "y", isaret: -1, oran: 0.016, faz: 1 },
+  ];
+
+  // ortak rastgele gelis listesi (iki kavsak ayni araclari alsin)
+  let tohum = 7;
+  function rnd() { tohum = (tohum * 16807) % 2147483647; return tohum / 2147483647; }
+
+  function kavsak(canvasId, sayacId, akilli) {
+    const c = document.getElementById(canvasId), x = c.getContext("2d");
+    return {
+      c, x, akilli, sayac: document.getElementById(sayacId),
+      araclar: [], faz: 0, sure: 0, sari: 0,
+      bekleyen() { return this.araclar.filter(a => a.v === 0).length; },
+      kuyruk(f) { return this.araclar.filter(a => YONLER[a.y].faz === f && a.v === 0).length; },
+      adim() {
+        // isik mantigi
+        this.sure++;
+        if (this.sari > 0) { this.sari--; if (this.sari === 0) { this.faz = 1 - this.faz; this.sure = 0; } }
+        else if (!this.akilli) { if (this.sure > 300) this.sari = 50; }
+        else {
+          const bu = this.kuyruk(this.faz), diger = this.kuyruk(1 - this.faz);
+          if (this.sure > 120 && diger > 0 && (bu === 0 || diger >= bu + 2 || this.sure > 600)) this.sari = 50;
+        }
+        // araclar
+        for (const a of this.araclar) {
+          const yon = YONLER[a.y];
+          const yesil = this.sari === 0 && this.faz === yon.faz;
+          let hedef = Infinity;
+          if (!yesil && a.p <= DUR) hedef = DUR;
+          for (const b of this.araclar) if (b !== a && b.y === a.y && b.p > a.p) hedef = Math.min(hedef, b.p - ARALIK);
+          const ileri = Math.min(a.p + HIZ, hedef);
+          a.v = ileri > a.p ? 1 : 0;
+          a.p = Math.max(a.p, ileri);
+        }
+        this.araclar = this.araclar.filter(a => a.p < W + 20);
+      },
+      ekle(y) { this.araclar.push({ y, p: -10, v: 1 }); },
+      ciz() {
+        const g = this.x;
+        g.clearRect(0, 0, W, W);
+        g.fillStyle = RENK.yol;
+        g.fillRect(0, M - SERIT * 2, W, SERIT * 4);
+        g.fillRect(M - SERIT, 0, SERIT * 2, W);
+        g.strokeStyle = RENK.cizgi; g.lineWidth = 2; g.setLineDash([10, 8]);
+        g.beginPath(); g.moveTo(0, M); g.lineTo(M - SERIT, M); g.moveTo(M + SERIT, M); g.lineTo(W, M);
+        g.moveTo(M, 0); g.lineTo(M, M - SERIT * 2); g.moveTo(M, M + SERIT * 2); g.lineTo(M, W); g.stroke();
+        g.setLineDash([]);
+        // isiklar
+        const renk = f => this.sari > 0 && this.faz === f ? RENK.sari : (this.sari === 0 && this.faz === f ? RENK.yesil : RENK.kirmizi);
+        g.fillStyle = renk(0); g.beginPath(); g.arc(M - SERIT * 2 - 10, M - SERIT * 2 - 10, 6, 0, 7); g.fill();
+        g.beginPath(); g.arc(M + SERIT * 2 + 10, M + SERIT * 2 + 10, 6, 0, 7); g.fill();
+        g.fillStyle = renk(1); g.beginPath(); g.arc(M + SERIT + 10, M - SERIT * 2 - 10, 6, 0, 7); g.fill();
+        g.beginPath(); g.arc(M - SERIT - 10, M + SERIT * 2 + 10, 6, 0, 7); g.fill();
+        // araclar
+        for (const a of this.araclar) {
+          const yon = YONLER[a.y];
+          g.fillStyle = a.v === 0 ? RENK.bekleyen : RENK.arac;
+          let px, py, w = 11, h = 7;
+          if (yon.eksen === "x") {
+            px = yon.isaret === 1 ? a.p : W - a.p;
+            py = yon.isaret === 1 ? M + SERIT : M - SERIT;
+          } else {
+            px = yon.isaret === 1 ? M - SERIT / 2 : M + SERIT / 2;
+            py = yon.isaret === 1 ? a.p : W - a.p;
+            [w, h] = [h, w];
+          }
+          g.fillRect(px - w / 2, py - h / 2, w, h);
+        }
+        this.sayac.textContent = this.bekleyen();
+      },
+    };
+  }
+
+  const k1 = kavsak("c-sabit", "s-sabit", false), k2 = kavsak("c-akilli", "s-akilli", true);
+  const azHareket = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let calisiyor = !azHareket;
+  const btn = document.getElementById("oynat");
+
+  function tik() {
+    YONLER.forEach((y, i) => {
+      if (rnd() < y.oran) {
+        const son1 = k1.araclar.filter(a => a.y === i).reduce((m, a) => Math.min(m, a.p), Infinity);
+        const son2 = k2.araclar.filter(a => a.y === i).reduce((m, a) => Math.min(m, a.p), Infinity);
+        if (son1 > ARALIK && son2 > ARALIK) { k1.ekle(i); k2.ekle(i); }
+      }
+    });
+    k1.adim(); k2.adim();
+  }
+  function dongu() {
+    if (calisiyor) { tik(); tik(); }
+    k1.ciz(); k2.ciz();
+    requestAnimationFrame(dongu);
+  }
+  // azaltılmis harekette sahneyi dolu bir anla goster
+  for (let i = 0; i < 900; i++) tik();
+  btn.textContent = calisiyor ? "Durdur" : "Oynat";
+  btn.addEventListener("click", () => { calisiyor = !calisiyor; btn.textContent = calisiyor ? "Durdur" : "Oynat"; });
+  dongu();
+})();
+</script>
+</body>
+</html>

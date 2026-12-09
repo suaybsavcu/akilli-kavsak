@@ -1,0 +1,10 @@
+<edges>
+  <edge id="bati_giris" from="bati" to="merkez" numLanes="2" speed="13.9"/>
+  <edge id="bati_cikis" from="merkez" to="bati" numLanes="2" speed="13.9"/>
+  <edge id="dogu_giris" from="dogu" to="merkez" numLanes="2" speed="13.9"/>
+  <edge id="dogu_cikis" from="merkez" to="dogu" numLanes="2" speed="13.9"/>
+  <edge id="kuzey_giris" from="kuzey" to="merkez" numLanes="1" speed="13.9"/>
+  <edge id="kuzey_cikis" from="merkez" to="kuzey" numLanes="1" speed="13.9"/>
+  <edge id="guney_giris" from="guney" to="merkez" numLanes="1" speed="13.9"/>
+  <edge id="guney_cikis" from="merkez" to="guney" numLanes="1" speed="13.9"/>
+</edges>

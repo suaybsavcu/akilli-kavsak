@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-09T00:36:07.006978+03:00 by Eclipse SUMO netconvert 1.29.0
+<netconvertConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netconvertConfiguration.xsd">
+
+    <input>
+        <node-files value="data/sade.nod.xml"/>
+        <edge-files value="data/sade.edg.xml"/>
+    </input>
+
+    <output>
+        <output-file value="data/kavsak.net.xml"/>
+    </output>
+
+    <tls_building>
+        <tls.default-type value="static"/>
+    </tls_building>
+
+    <junctions>
+        <no-turnarounds value="true"/>
+    </junctions>
+
+</netconvertConfiguration>
+-->
+
+<net version="1.20" junctionCornerDetail="5" limitTurnSpeed="5.50" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="250.00,250.00" convBoundary="0.00,0.00,500.00,500.00" origBoundary="-250.00,-250.00,250.00,250.00" projParameter="!"/>
+
+    <edge id=":merkez_0" function="internal">
+        <lane id=":merkez_0_0" index="0" speed="6.51" length="9.03" shape="248.40,260.40 248.05,257.95 247.00,256.20 245.25,255.15 242.80,254.80"/>
+    </edge>
+    <edge id=":merkez_1" function="internal">
+        <lane id=":merkez_1_0" index="0" speed="13.90" length="20.80" shape="248.40,260.40 248.40,239.60"/>
+    </edge>
+    <edge id=":merkez_2" function="internal">
+        <lane id=":merkez_2_0" index="0" speed="8.67" length="5.56" shape="248.40,260.40 248.95,255.15 249.06,254.89"/>
+    </edge>
+    <edge id=":merkez_14" function="internal">
+        <lane id=":merkez_14_0" index="0" speed="8.67" length="11.29" shape="249.06,254.89 250.60,251.40 253.35,249.15 257.20,248.40"/>
+    </edge>
+    <edge id=":merkez_3" function="internal">
+        <lane id=":merkez_3_0" index="0" speed="6.51" length="9.03" shape="257.20,254.80 254.75,255.15 253.00,256.20 251.95,257.95 251.60,260.40"/>
+    </edge>
+    <edge id=":merkez_4" function="internal">
+        <lane id=":merkez_4_0" index="0" speed="13.90" length="14.40" shape="257.20,254.80 242.80,254.80"/>
+        <lane id=":merkez_4_1" index="1" speed="13.90" length="14.40" shape="257.20,251.60 242.80,251.60"/>
+    </edge>
+    <edge id=":merkez_6" function="internal">
+        <lane id=":merkez_6_0" index="0" speed="8.67" length="3.71" shape="257.20,251.60 253.56,250.89"/>
+    </edge>
+    <edge id=":merkez_15" function="internal">
+        <lane id=":merkez_15_0" index="0" speed="8.67" length="13.14" shape="253.56,250.89 253.35,250.85 250.60,248.60 248.95,244.85 248.40,239.60"/>
+    </edge>
+    <edge id=":merkez_7" function="internal">
+        <lane id=":merkez_7_0" index="0" speed="6.51" length="9.03" shape="251.60,239.60 251.95,242.05 253.00,243.80 254.75,244.85 257.20,245.20"/>
+    </edge>
+    <edge id=":merkez_8" function="internal">
+        <lane id=":merkez_8_0" index="0" speed="13.90" length="20.80" shape="251.60,239.60 251.60,260.40"/>
+    </edge>
+    <edge id=":merkez_9" function="internal">
+        <lane id=":merkez_9_0" index="0" speed="8.67" length="5.56" shape="251.60,239.60 251.05,244.85 250.94,245.11"/>
+    </edge>
+    <edge id=":merkez_16" function="internal">
+        <lane id=":merkez_16_0" index="0" speed="8.67" length="11.29" shape="250.94,245.11 249.40,248.60 246.65,250.85 242.80,251.60"/>
+    </edge>
+    <edge id=":merkez_10" function="internal">
+        <lane id=":merkez_10_0" index="0" speed="6.51" length="9.03" shape="242.80,245.20 245.25,244.85 247.00,243.80 248.05,242.05 248.40,239.60"/>
+    </edge>
+    <edge id=":merkez_11" function="internal">
+        <lane id=":merkez_11_0" index="0" speed="13.90" length="14.40" shape="242.80,245.20 257.20,245.20"/>
+        <lane id=":merkez_11_1" index="1" speed="13.90" length="14.40" shape="242.80,248.40 257.20,248.40"/>
+    </edge>
+    <edge id=":merkez_13" function="internal">
+        <lane id=":merkez_13_0" index="0" speed="8.67" length="3.71" shape="242.80,248.40 246.44,249.11"/>
+    </edge>
+    <edge id=":merkez_17" function="internal">
+        <lane id=":merkez_17_0" index="0" speed="8.67" length="13.14" shape="246.44,249.11 246.65,249.15 249.40,251.40 251.05,255.15 251.60,260.40"/>
+    </edge>
+
+    <edge id="bati_cikis" from="merkez" to="bati" priority="-1">
+        <lane id="bati_cikis_0" index="0" speed="13.90" length="242.80" shape="242.80,254.80 0.00,254.80"/>
+        <lane id="bati_cikis_1" index="1" speed="13.90" length="242.80" shape="242.80,251.60 0.00,251.60"/>
+    </edge>
+    <edge id="bati_giris" from="bati" to="merkez" priority="-1">
+        <lane id="bati_giris_0" index="0" speed="13.90" length="242.80" shape="0.00,245.20 242.80,245.20"/>
+        <lane id="bati_giris_1" index="1" speed="13.90" length="242.80" shape="0.00,248.40 242.80,248.40"/>
+    </edge>
+    <edge id="dogu_cikis" from="merkez" to="dogu" priority="-1">
+        <lane id="dogu_cikis_0" index="0" speed="13.90" length="242.80" shape="257.20,245.20 500.00,245.20"/>
+        <lane id="dogu_cikis_1" index="1" speed="13.90" length="242.80" shape="257.20,248.40 500.00,248.40"/>
+    </edge>
+    <edge id="dogu_giris" from="dogu" to="merkez" priority="-1">
+        <lane id="dogu_giris_0" index="0" speed="13.90" length="242.80" shape="500.00,254.80 257.20,254.80"/>
+        <lane id="dogu_giris_1" index="1" speed="13.90" length="242.80" shape="500.00,251.60 257.20,251.60"/>
+    </edge>
+    <edge id="guney_cikis" from="merkez" to="guney" priority="-1">
+        <lane id="guney_cikis_0" index="0" speed="13.90" length="239.60" shape="248.40,239.60 248.40,0.00"/>
+    </edge>
+    <edge id="guney_giris" from="guney" to="merkez" priority="-1">
+        <lane id="guney_giris_0" index="0" speed="13.90" length="239.60" shape="251.60,0.00 251.60,239.60"/>
+    </edge>
+    <edge id="kuzey_cikis" from="merkez" to="kuzey" priority="-1">
+        <lane id="kuzey_cikis_0" index="0" speed="13.90" length="239.60" shape="251.60,260.40 251.60,500.00"/>
+    </edge>
+    <edge id="kuzey_giris" from="kuzey" to="merkez" priority="-1">
+        <lane id="kuzey_giris_0" index="0" speed="13.90" length="239.60" shape="248.40,500.00 248.40,260.40"/>
+    </edge>
+
+    <tlLogic id="merkez" type="static" programID="0" offset="0">
+        <phase duration="42" state="rrrGGGgrrrGGGg"/>
+        <phase duration="3"  state="rrryyyyrrryyyy"/>
+        <phase duration="42" state="GGgrrrrGGgrrrr"/>
+        <phase duration="3"  state="yyyrrrryyyrrrr"/>
+    </tlLogic>
+
+    <junction id="bati" type="dead_end" x="0.00" y="250.00" incLanes="bati_cikis_0 bati_cikis_1" intLanes="" shape="0.00,250.00 0.00,256.40 0.00,250.00"/>
+    <junction id="dogu" type="dead_end" x="500.00" y="250.00" incLanes="dogu_cikis_0 dogu_cikis_1" intLanes="" shape="500.00,250.00 500.00,243.60 500.00,250.00"/>
+    <junction id="guney" type="dead_end" x="250.00" y="0.00" incLanes="guney_cikis_0" intLanes="" shape="250.00,0.00 246.80,0.00 250.00,0.00"/>
+    <junction id="kuzey" type="dead_end" x="250.00" y="500.00" incLanes="kuzey_cikis_0" intLanes="" shape="250.00,500.00 253.20,500.00 250.00,500.00"/>
+    <junction id="merkez" type="traffic_light" x="250.00" y="250.00" incLanes="kuzey_giris_0 dogu_giris_0 dogu_giris_1 guney_giris_0 bati_giris_0 bati_giris_1" intLanes=":merkez_0_0 :merkez_1_0 :merkez_14_0 :merkez_3_0 :merkez_4_0 :merkez_4_1 :merkez_15_0 :merkez_7_0 :merkez_8_0 :merkez_16_0 :merkez_10_0 :merkez_11_0 :merkez_11_1 :merkez_17_0" shape="246.80,260.40 253.20,260.40 253.64,258.18 254.20,257.40 254.98,256.84 255.98,256.51 257.20,256.40 257.20,243.60 254.98,243.16 254.20,242.60 253.64,241.82 253.31,240.82 253.20,239.60 246.80,239.60 246.36,241.82 245.80,242.60 245.02,243.16 244.02,243.49 242.80,243.60 242.80,256.40 245.02,256.84 245.80,257.40 246.36,258.18 246.69,259.18">
+        <request index="0"  response="00000000110000" foes="00000000110000" cont="0"/>
+        <request index="1"  response="11110001110000" foes="11111001110000" cont="0"/>
+        <request index="2"  response="11100101110000" foes="11100101110000" cont="1"/>
+        <request index="3"  response="00000000000000" foes="10000100000000" cont="0"/>
+        <request index="4"  response="00000000000100" foes="10001100000111" cont="0"/>
+        <request index="5"  response="00001000000100" foes="10001100000111" cont="0"/>
+        <request index="6"  response="01111000000100" foes="01111100000110" cont="1"/>
+        <request index="7"  response="01100000000000" foes="01100000000000" cont="0"/>
+        <request index="8"  response="11100001111000" foes="11100001111100" cont="0"/>
+        <request index="9"  response="11100001110010" foes="11100001110010" cont="1"/>
+        <request index="10" response="00000000000000" foes="00000001000010" cont="0"/>
+        <request index="11" response="00001000000000" foes="00001111000110" cont="0"/>
+        <request index="12" response="00001000000100" foes="00001111000110" cont="0"/>
+        <request index="13" response="00001000111100" foes="00001100111110" cont="1"/>
+    </junction>
+
+    <junction id=":merkez_14_0" type="internal" x="249.06" y="254.89" incLanes=":merkez_2_0 guney_giris_0" intLanes=":merkez_4_0 :merkez_4_1 :merkez_6_0 :merkez_7_0 :merkez_8_0 :merkez_11_0 :merkez_11_1 :merkez_13_0"/>
+    <junction id=":merkez_15_0" type="internal" x="253.56" y="250.89" incLanes=":merkez_6_0 bati_giris_0 bati_giris_1" intLanes=":merkez_1_0 :merkez_2_0 :merkez_8_0 :merkez_9_0 :merkez_10_0 :merkez_11_0 :merkez_11_1"/>
+    <junction id=":merkez_16_0" type="internal" x="250.94" y="245.11" incLanes=":merkez_9_0 kuzey_giris_0" intLanes=":merkez_0_0 :merkez_1_0 :merkez_4_0 :merkez_4_1 :merkez_6_0 :merkez_11_0 :merkez_11_1 :merkez_13_0"/>
+    <junction id=":merkez_17_0" type="internal" x="246.44" y="249.11" incLanes=":merkez_13_0 dogu_giris_0 dogu_giris_1" intLanes=":merkez_1_0 :merkez_2_0 :merkez_3_0 :merkez_4_0 :merkez_4_1 :merkez_8_0 :merkez_9_0"/>
+
+    <connection from="bati_giris" to="guney_cikis" fromLane="0" toLane="0" via=":merkez_10_0" tl="merkez" linkIndex="10" dir="r" state="O"/>
+    <connection from="bati_giris" to="dogu_cikis" fromLane="0" toLane="0" via=":merkez_11_0" tl="merkez" linkIndex="11" dir="s" state="O"/>
+    <connection from="bati_giris" to="dogu_cikis" fromLane="1" toLane="1" via=":merkez_11_1" tl="merkez" linkIndex="12" dir="s" state="O"/>
+    <connection from="bati_giris" to="kuzey_cikis" fromLane="1" toLane="0" via=":merkez_13_0" tl="merkez" linkIndex="13" dir="l" state="o"/>
+    <connection from="dogu_giris" to="kuzey_cikis" fromLane="0" toLane="0" via=":merkez_3_0" tl="merkez" linkIndex="3" dir="r" state="O"/>
+    <connection from="dogu_giris" to="bati_cikis" fromLane="0" toLane="0" via=":merkez_4_0" tl="merkez" linkIndex="4" dir="s" state="O"/>
+    <connection from="dogu_giris" to="bati_cikis" fromLane="1" toLane="1" via=":merkez_4_1" tl="merkez" linkIndex="5" dir="s" state="O"/>
+    <connection from="dogu_giris" to="guney_cikis" fromLane="1" toLane="0" via=":merkez_6_0" tl="merkez" linkIndex="6" dir="l" state="o"/>
+    <connection from="guney_giris" to="dogu_cikis" fromLane="0" toLane="0" via=":merkez_7_0" tl="merkez" linkIndex="7" dir="r" state="o"/>
+    <connection from="guney_giris" to="kuzey_cikis" fromLane="0" toLane="0" via=":merkez_8_0" tl="merkez" linkIndex="8" dir="s" state="o"/>
+    <connection from="guney_giris" to="bati_cikis" fromLane="0" toLane="1" via=":merkez_9_0" tl="merkez" linkIndex="9" dir="l" state="o"/>
+    <connection from="kuzey_giris" to="bati_cikis" fromLane="0" toLane="0" via=":merkez_0_0" tl="merkez" linkIndex="0" dir="r" state="o"/>
+    <connection from="kuzey_giris" to="guney_cikis" fromLane="0" toLane="0" via=":merkez_1_0" tl="merkez" linkIndex="1" dir="s" state="o"/>
+    <connection from="kuzey_giris" to="dogu_cikis" fromLane="0" toLane="1" via=":merkez_2_0" tl="merkez" linkIndex="2" dir="l" state="o"/>
+
+    <connection from=":merkez_0" to="bati_cikis" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":merkez_1" to="guney_cikis" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":merkez_2" to="dogu_cikis" fromLane="0" toLane="1" via=":merkez_14_0" dir="l" state="m"/>
+    <connection from=":merkez_14" to="dogu_cikis" fromLane="0" toLane="1" dir="l" state="M"/>
+    <connection from=":merkez_3" to="kuzey_cikis" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":merkez_4" to="bati_cikis" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":merkez_4" to="bati_cikis" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":merkez_6" to="guney_cikis" fromLane="0" toLane="0" via=":merkez_15_0" dir="l" state="m"/>
+    <connection from=":merkez_15" to="guney_cikis" fromLane="0" toLane="0" dir="l" state="M"/>
+    <connection from=":merkez_7" to="dogu_cikis" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":merkez_8" to="kuzey_cikis" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":merkez_9" to="bati_cikis" fromLane="0" toLane="1" via=":merkez_16_0" dir="l" state="m"/>
+    <connection from=":merkez_16" to="bati_cikis" fromLane="0" toLane="1" dir="l" state="M"/>
+    <connection from=":merkez_10" to="guney_cikis" fromLane="0" toLane="0" dir="r" state="M"/>
+    <connection from=":merkez_11" to="dogu_cikis" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":merkez_11" to="dogu_cikis" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":merkez_13" to="kuzey_cikis" fromLane="0" toLane="0" via=":merkez_17_0" dir="l" state="m"/>
+    <connection from=":merkez_17" to="kuzey_cikis" fromLane="0" toLane="0" dir="l" state="M"/>
+
+</net>

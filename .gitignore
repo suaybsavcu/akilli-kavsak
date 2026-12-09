@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# SUMO ciktilari (her calistirmada yeniden olusur)
+results/*_trip.xml
+results/*.csv
+*.trips.xml
+data/birlestir.nod.xml

@@ -1,0 +1,7 @@
+<nodes>
+  <node id="merkez" x="0" y="0" type="traffic_light"/>
+  <node id="bati" x="-250" y="0" type="priority"/>
+  <node id="dogu" x="250" y="0" type="priority"/>
+  <node id="kuzey" x="0" y="250" type="priority"/>
+  <node id="guney" x="0" y="-250" type="priority"/>
+</nodes>
