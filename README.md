@@ -43,6 +43,8 @@ python src/train.py         # 2) ajanı eğit (~20-70 dk, bilgisayara göre)
 python src/compare.py       # 3) sabit ışıkla kıyasla + grafik
 ```
 
+> **Not:** Komutları her zaman **projenin kök klasöründen** çalıştır. Betikler `data/`, `models/` ve `results/` klasörlerine göreli yolla eriştiği için `src/` içinden çalıştırılırsa dosyaları bulamaz.
+
 Trafik yoğunluğunu değiştirmek için `src/sade_kavsak.py` dosyasının başındaki `TALEP` sözlüğünü düzenle. Eğitim ve kıyas ayarları `src/ayarlar.py` dosyasında.
 
 ---
