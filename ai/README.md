@@ -10,6 +10,7 @@ pip install -r requirements.txt
 python src/sade_kavsak.py   # kavşağı ve trafiği kur
 python src/train.py         # ajanı eğit
 python src/compare.py       # sabit ışıkla kıyasla
+python src/servis.py        # backend arayüzünü dene (özet JSON + canlı akış)
 ```
 
 | Yol | İçerik |
@@ -19,7 +20,7 @@ python src/compare.py       # sabit ışıkla kıyasla
 | `src/train.py` | DQN eğitimi |
 | `src/compare.py` | Sabit ışık vs AI kıyası |
 | `src/osm_araclari/` | Gerçek OpenStreetMap haritasıyla çalışma denemeleri |
-| `src/servis.py` | *(yapılacak)* Backend'in çağırdığı arayüz, bkz. [mimari.md](../docs/ekip/mimari.md) |
+| `src/servis.py` | Backend'in çağırdığı arayüz: `ozet_hesapla(senaryo)` ve `simulasyon_akisi(senaryo)`, bkz. [mimari.md](../docs/ekip/mimari.md). Özet `results/ozet_<senaryo>.json` dosyasına önbelleğe alınır |
 | `data/` | SUMO ağ ve rota dosyaları |
 | `models/` | Eğitilmiş model |
 | `results/` | Kıyas grafiği ve tablolar |
