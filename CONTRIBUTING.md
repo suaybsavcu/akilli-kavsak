@@ -1,5 +1,7 @@
 # Katkı kuralları
 
+Git'e yeni misin? Önce [docs/ekip/git-rehberi.md](docs/ekip/git-rehberi.md).
+
 ## Akış
 
 1. İşi bir **issue** olarak aç (şablon hazır), kendine ata.

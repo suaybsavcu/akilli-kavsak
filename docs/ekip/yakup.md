@@ -25,6 +25,16 @@ Simülasyon başlatma, kimlik doğrulama, Docker ve otomatik testler Rumet'te ([
 ### Sprint 3
 - [ ] Kendi uçların için birer `pytest` testi (otomatik çalıştırmayı Rumet kuruyor)
 
+## Git
+
+Rehber: [git-rehberi.md](git-rehberi.md)
+
+- [ ] Git'i kur, `user.name` / `user.email` ayarla, davetini kabul et, repoyu `clone`la
+- [ ] **İlk PR (ısınma):** `.github/CODEOWNERS` dosyasında Yakup satırının başındaki `#` işaretini sil, `@YAKUP_GITHUB_ADI` yerine kendi GitHub adını yaz, üstündeki eski `/backend/ @rumetsasmaz` satırını sil → dal: `yakup/codeowners` → PR aç
+- [ ] Her uç için ayrı dal ve PR: `yakup/health-ucu`, `yakup/ozet-ucu`, `yakup/websocket`
+- [ ] `backend/` Rumet ve Atacan ile ortak: başlamadan önce `git pull`, çakışma çıkarsa onlara sor, silme
+- [ ] Haftada en az bir PR incele (Rumet ya da Atacan'ın backend PR'ı)
+
 ## Bitti sayılır, eğer…
 
 `backend/README.md`'deki komutla ayağa kalkıyor ve [mimari.md](mimari.md)'deki JSON biçimini birebir dönüyor.

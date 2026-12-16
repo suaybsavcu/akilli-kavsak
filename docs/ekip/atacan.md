@@ -32,6 +32,16 @@
 
 API adresi `.env.local` içinde, repoda değil.
 
+## Git
+
+Rehber: [git-rehberi.md](git-rehberi.md)
+
+- [ ] Git'i kur, `user.name` / `user.email` ayarla, davetini kabul et, repoyu `clone`la
+- [ ] **İlk PR (ısınma):** `.github/CODEOWNERS` dosyasında `/frontend/` satırının başındaki `#` işaretini sil, `@ATACAN_GITHUB_ADI` yerine kendi GitHub adını yaz → dal: `atacan/codeowners` → PR aç
+- [ ] Her sayfa için ayrı dal ve PR: `atacan/kiyas-sayfasi`, `atacan/canli-kavsak`, `atacan/senaryo-sayfasi`
+- [ ] `node_modules/` ve `.next/` asla commit edilmez (`.gitignore`'da var, `git status`'ta görürsen dur)
+- [ ] Görsel değişiklik yaptığın PR'lara ekran görüntüsü ekle
+
 ## Bitti sayılır, eğer…
 
 `frontend/README.md`'deki komutla açılıyor, backend kapalıyken de mock veriyle çalışıyor; `/api/kavsaklar` kayıtlı kavşağı dönüyor.
