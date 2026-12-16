@@ -1,36 +1,39 @@
-# Rumet — Siber güvenlik
+# Rumet — Backend (yazma ve koruma tarafı) + Siber güvenlik
 
-**Klasör:** `security/` · **GitHub:** [@rumetsasmaz](https://github.com/rumetsasmaz)
+**Klasörler:** `backend/` (Yakup ile ortak) ve `security/` · **GitHub:** [@rumetsasmaz](https://github.com/rumetsasmaz)
 
 ## Sorumluluk
 
-Trafik ışığı **kritik altyapıdır**: yanlış bir karar kazaya yol açabilir. Rumet'in işi, sistemin saldırıya ve arızaya karşı güvenli kalmasını sağlamak ve bunu belediyeye belgeyle gösterebilmek.
+Backend ikiye bölündü:
+- **Yakup:** veriyi okuyup gösteren uçlar (`GET`, WebSocket)
+- **Rumet:** veriyi değiştiren ve sistemi koruyan her şey: simülasyon başlatma, kimlik doğrulama, istek sınırı, log, Docker ve otomatik testler
+
+Trafik ışığı **kritik altyapıdır**. Rumet'in işi hem backend'in güvenli tarafını yazmak hem de bunu belgeyle gösterebilmek.
 
 ## Görevler
 
-### Başlangıç (1. hafta)
-- [ ] `security/THREAT_MODEL.md`: tehdit modeli (STRIDE). En az şunlar:
-  - Sahte kamera görüntüsü / sahte sayım verisi enjeksiyonu
-  - YOLO'ya karşı adversarial saldırı (yol işaretine yapıştırılan desen vb.)
-  - API'ye yetkisiz simülasyon başlatma, DoS
-  - Backend ile sinyal kontrolcüsü arasındaki bağlantının ele geçirilmesi
-- [ ] GitHub repo güvenliği: Dependabot (pip + npm), secret scanning, CodeQL
-- [ ] `SECURITY.md`: açık bildirme yolu
+### Sprint 1 — Temel
+- [ ] Repo güvenlik ayarları: Dependabot (pip + npm), secret scanning, `SECURITY.md`
+- [ ] `backend/auth.py`: API anahtarı ile kimlik doğrulama (başlangıç için yeterli). Yakup'un iskeletine bağlanır
+- [ ] `backend/.env.example`: hangi gizli değerlerin gerektiği (değerler değil, yalnızca adları)
 
-### Faz 2
-- [ ] Fail-safe kurallarını Şuayb ile birlikte yaz ve test et ([mimari.md](mimari.md) "Altın kural")
-- [ ] Backend uçlarına kimlik doğrulama ve rate limit için Yakup'la birlikte gereksinim listesi
-- [ ] Bağımlılık taraması: `pip-audit` ve `npm audit` için GitHub Actions adımı
+### Sprint 2 — Backend'in yazma tarafı
+- [ ] `POST /api/simulasyonlar`: senaryo al, simülasyonu arka planda başlat, hemen `run_id` dön (yalnızca anahtarla)
+- [ ] `GET /api/simulasyonlar/{run_id}`: durum (`bekliyor` / `calisiyor` / `bitti` / `hata`) ve sonuç
+- [ ] İstek sınırı (rate limit) ve CORS: yalnızca frontend adresine izin
+- [ ] Denetim logu: kim, ne zaman, hangi simülasyonu başlattı
+- [ ] Fail-safe testi (Şuayb ile): AI cevap vermezse / kural dışı karar verirse sabit programa dönüyor mu
 
-### Faz 3
-- [ ] Backend'e OWASP ZAP ile tarama, bulguları issue olarak aç
-- [ ] Log ve denetim izi: kim, ne zaman, hangi simülasyonu başlattı
-- [ ] KVKK: kamera görüntüsünde plaka ve yüz bulanıklaştırma, görüntü saklama süresi kuralı (Şuayb ile)
+### Sprint 3 — Paketleme
+- [ ] `backend/Dockerfile` + kökte `docker-compose.yml` (backend + frontend), CommunityHub'daki gibi
+- [ ] GitHub Actions: her PR'da `pytest` + `pip-audit` + `npm audit`
+- [ ] `security/THREAT_MODEL.md`: kısa tehdit modeli. En az: sahte sayım verisi, API'ye yetkisiz erişim, DoS, sinyal bağlantısının ele geçirilmesi
 
-### Faz 5 (pilot öncesi)
-- [ ] Sinyal kontrolcüsü ile iletişim için güvenlik gereksinimleri (ağ ayrımı, şifreli bağlantı)
-- [ ] Belediyeye sunulacak kısa "güvenlik özeti" belgesi
+### Sonra (zaman olursa)
+- OWASP ZAP taraması
+- KVKK notu: kamerada plaka/yüz bulanıklaştırma (Şuayb ile)
+- Belediye için kısa "güvenlik özeti"
 
 ## Bitti sayılır, eğer…
 
-Her tehdidin karşısında bir önlem ya da açık bir issue var; repo güvenlik ayarları açık; fail-safe testi geçiyor.
+Anahtarsız istek `401` alıyor, simülasyon arka planda çalışıp sonucu dönüyor, `docker compose up` ile sistem ayağa kalkıyor, PR'larda testler otomatik çalışıyor.

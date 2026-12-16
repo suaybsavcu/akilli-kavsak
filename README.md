@@ -29,9 +29,9 @@ Her iki taraf da **aynı trafikle** (aynı rastgelelik tohumu) çalıştırıld�
 | Kişi | Rol | Klasör | Görev dosyası |
 |---|---|---|---|
 | **Şuayb Savcu** | AI Developer · proje sorumlusu | [`ai/`](ai/) | [docs/ekip/suayb.md](docs/ekip/suayb.md) |
-| **Yakup** | Backend | [`backend/`](backend/) | [docs/ekip/yakup.md](docs/ekip/yakup.md) |
+| **Yakup** | Backend (okuma tarafı) | [`backend/`](backend/) | [docs/ekip/yakup.md](docs/ekip/yakup.md) |
 | **Atacan** | Frontend | [`frontend/`](frontend/) | [docs/ekip/atacan.md](docs/ekip/atacan.md) |
-| **Rumet** | Siber güvenlik | [`security/`](security/) | [docs/ekip/rumet.md](docs/ekip/rumet.md) |
+| **Rumet** | Backend (yazma + koruma) · Siber güvenlik | [`backend/`](backend/) · [`security/`](security/) | [docs/ekip/rumet.md](docs/ekip/rumet.md) |
 
 Ortak görev panosu: [docs/ekip/gorevler.md](docs/ekip/gorevler.md) · Mimari ve API sözleşmesi: [docs/ekip/mimari.md](docs/ekip/mimari.md) · Katkı kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
 
