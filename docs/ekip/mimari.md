@@ -7,7 +7,7 @@ Bu dosya, dört parçanın birbirine **nasıl bağlandığını** anlatır. Biri
 ```
  ┌──────────────┐     ┌──────────────────────┐     ┌──────────────┐     ┌──────────────┐
  │ Kaynak       │     │ ai/  (Şuayb)         │     │ backend/     │     │ frontend/    │
- │ SUMO simül.  │ ──▶ │ YOLO araç sayımı     │ ──▶ │ Yakup+Rumet  │ ──▶ │ (Atacan)     │
+ │ SUMO simül.  │ ──▶ │ YOLO araç sayımı     │ ──▶ │ Yakup·Rumet· │ ──▶ │ (Atacan)     │
  │ ya da kamera │     │ RL ajanı: faz kararı │     │ FastAPI + DB │     │ Web paneli   │
  └──────────────┘     └──────────────────────┘     └──────────────┘     └──────────────┘
                                  ▲                         ▲                    ▲
@@ -42,7 +42,7 @@ Tüm yollar `/api` altında. JSON döner.
 | Yöntem | Yol | Ne yapar | Kimlik | Yazan |
 |---|---|---|---|---|
 | GET | `/api/health` | Servis ayakta mı | Yok | Yakup |
-| GET | `/api/kavsaklar` | Kayıtlı kavşak listesi | Yok | Yakup |
+| GET | `/api/kavsaklar` | Kayıtlı kavşak listesi | Yok | Atacan |
 | GET | `/api/kavsaklar/{id}/ozet` | Sabit ışık vs AI kıyas sonuçları | Yok | Yakup |
 | WS | `/api/ws/kavsaklar/{id}` | Canlı durum: aktif faz, şerit kuyrukları | Yok (salt okunur) | Yakup |
 | POST | `/api/simulasyonlar` | Yeni simülasyon başlat (senaryo seçerek) | **API anahtarı** | Rumet |

@@ -5,7 +5,9 @@
 ## Sorumluluk
 
 AI sonuçlarını saklayıp panele **göstermek**. Frontend'in veri çektiği uçlar Yakup'ta.
-Simülasyon başlatma, kimlik doğrulama, Docker ve otomatik testler Rumet'te ([rumet.md](rumet.md)).
+Simülasyon başlatma, kimlik doğrulama, Docker ve otomatik testler Rumet'te ([rumet.md](rumet.md)). Kavşak listesi ucu Atacan'da ([atacan.md](atacan.md)).
+
+İskeleti `routers/` klasörlü kur ki Atacan ve Rumet kendi dosyalarını ayrı ekleyebilsin.
 
 ## Görevler
 
@@ -17,9 +19,8 @@ Simülasyon başlatma, kimlik doğrulama, Docker ve otomatik testler Rumet'te ([
 
 ### Sprint 2 — Gerçek veri
 - [ ] `/ozet`'i Şuayb'ın `ozet_hesapla()` fonksiyonuna bağla
-- [ ] `GET /api/kavsaklar`: kavşak listesi
 - [ ] WebSocket `/api/ws/kavsaklar/{id}`: `simulasyon_akisi()` çıktısını canlı yayınla
-- [ ] SQLite: `kavsaklar` ve `olcumler` tabloları
+- [ ] SQLite: `olcumler` tablosu (`kavsaklar` tablosunu Atacan ekliyor)
 
 ### Sprint 3
 - [ ] Kendi uçların için birer `pytest` testi (otomatik çalıştırmayı Rumet kuruyor)

@@ -12,8 +12,8 @@
 
 | Klasör | Sahip |
 |---|---|
-| `ai/` | Şuayb |
-| `backend/` | Yakup + Rumet (bkz. [docs/ekip/gorevler.md](docs/ekip/gorevler.md)) |
+| `ai/` | Yalnızca Şuayb |
+| `backend/` | Yakup + Rumet + Atacan (bkz. [docs/ekip/gorevler.md](docs/ekip/gorevler.md)) |
 | `frontend/` | Atacan |
 | `security/` | Rumet |
 | `docs/` | Herkes (ekip dokümanları), site için Atacan |
