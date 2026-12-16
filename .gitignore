@@ -2,9 +2,14 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.env
 
 # SUMO ciktilari (her calistirmada yeniden olusur)
-results/*_trip.xml
-results/*.csv
+ai/results/*_trip.xml
+ai/results/*.csv
 *.trips.xml
-data/birlestir.nod.xml
+ai/data/birlestir.nod.xml
+
+# Frontend
+node_modules/
+.next/
