@@ -63,6 +63,52 @@ API anahtarı istek başlığında gönderilir: `X-API-Key: ...`
 }
 ```
 
+### Örnek: `POST /api/simulasyonlar`
+
+İstek (başlıkta `X-API-Key`). `senaryo` verilmezse `varsayilan` kullanılır. Bilinmeyen bir senaryo ya da fazladan bir alan gelirse cevap `422` olur.
+
+```json
+{"senaryo": "sabah_pik"}
+```
+
+Cevap: `202 Accepted`. `Location` başlığı durum adresini verir.
+
+```json
+{
+  "run_id": "3f2a9c1e0b7d4e6f8a5b2c1d0e9f8a7b",
+  "durum": "bekliyor",
+  "senaryo": "sabah_pik",
+  "durum_adresi": "/api/simulasyonlar/3f2a9c1e0b7d4e6f8a5b2c1d0e9f8a7b"
+}
+```
+
+Hata kodları:
+- `401`: anahtar yok ya da yanlış.
+- `429`: istek sınırı aşıldı. `Retry-After` başlığı kaç saniye beklenmesi gerektiğini söyler.
+- `503`: aynı anda çok fazla simülasyon çalışıyor.
+
+### Örnek: `GET /api/simulasyonlar/{run_id}`
+
+`durum` şu değerlerden biridir: `bekliyor`, `calisiyor`, `bitti`, `hata`. `sonuc` alanı yukarıdaki `/ozet` JSON'uyla aynı biçimdedir ve yalnızca `bitti` durumunda dolar.
+
+`veri_kaynagi` alanı `ai` ya da `sahte` olur. `ai/src/servis.py` henüz yokken `sahte` gelir; panel bu durumda "örnek veri" uyarısı gösterir.
+
+```json
+{
+  "run_id": "3f2a9c1e0b7d4e6f8a5b2c1d0e9f8a7b",
+  "senaryo": "sabah_pik",
+  "durum": "bitti",
+  "olusturma_zamani": "2026-12-16T19:20:00+00:00",
+  "baslama_zamani": "2026-12-16T19:20:00+00:00",
+  "bitis_zamani": "2026-12-16T19:21:40+00:00",
+  "veri_kaynagi": "ai",
+  "sonuc": {"kavsak_id": 1, "senaryo": "sabah_pik", "sabit": {}, "ai": {}, "fark_yuzde": {}},
+  "hata": null
+}
+```
+
+Olmayan bir `run_id` için cevap `404` olur. `run_id` 32 haneli onaltılık (hex) değilse cevap `422` olur.
+
 ### Örnek: WebSocket mesajı (her 10 sn)
 
 ```json

@@ -1,0 +1,32 @@
+# Dependabot: bagimliliklarda bilinen bir acik ya da yeni surum cikinca otomatik PR acar.
+# Belge: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates
+version: 2
+updates:
+  # AI tarafinin Python paketleri
+  - package-ecosystem: "pip"
+    directory: "/ai"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "ai"]
+
+  # Backend'in Python paketleri
+  - package-ecosystem: "pip"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "backend"]
+
+  # Frontend (Next.js) paketleri. Atacan frontend/package.json'u ekleyince
+  # asagidaki 5 satirin basindaki # isaretini kaldirin (dosya yokken Dependabot hata verir).
+  # - package-ecosystem: "npm"
+  #   directory: "/frontend"
+  #   schedule:
+  #     interval: "weekly"
+  #   labels: ["dependencies", "frontend"]
+
+  # GitHub Actions surumleri (CI kurulunca)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies"]
