@@ -20,6 +20,29 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"   # güçlü bir AP
 
 Yazma uçları `auth.py` içindeki `api_anahtari_gerekli` dependency'si ile korunur. İstemci anahtarı `X-API-Key` başlığında gönderir. Anahtar eksik ya da yanlışsa cevap `401` olur. Kullanım örneği `auth.py` dosyasının başında.
 
+## Dosyalar (Rumet'in parçası)
+
+| Dosya | Ne yapar |
+|---|---|
+| `auth.py` | API anahtarı kontrolü (`X-API-Key`) |
+| `routers/simulasyonlar.py` | `POST /api/simulasyonlar` ve `GET /api/simulasyonlar/{run_id}` |
+| `calistirici.py` | Şuayb'ın `ai/src/servis.py` dosyasına köprü. O dosya gelene kadar sahte simülasyon çalıştırır (`veri_kaynagi: "sahte"`) |
+| `istek_siniri.py` | Rate limit: IP başına ve anahtar başına (`429`) |
+| `guvenlik.py` | CORS: yalnızca `FRONTEND_ORIGIN` adresine izin verir |
+| `denetim.py` | Denetim logu, `logs/denetim.log` (JSON Lines). Anahtarın kendisi asla yazılmaz |
+
+Yakup'un `main.py` iskeletine bağlamak:
+
+```python
+from fastapi import FastAPI
+from guvenlik import cors_ekle
+from routers import simulasyonlar
+
+app = FastAPI()
+cors_ekle(app)
+app.include_router(simulasyonlar.router)
+```
+
 ## Testler
 
 ```bash

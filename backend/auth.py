@@ -29,8 +29,11 @@ import hmac
 import logging
 import os
 
-from fastapi import HTTPException, Security, status
+from fastapi import HTTPException, Request, Security, status
 from fastapi.security import APIKeyHeader
+
+import denetim
+from istek_siniri import ip_adresi
 
 BASLIK_ADI = "X-API-Key"
 ORTAM_DEGISKENI = "API_KEYS"
@@ -79,7 +82,10 @@ def _reddet() -> HTTPException:
     )
 
 
-def api_anahtari_gerekli(gelen: str | None = Security(_api_key_basligi)) -> str:
+def api_anahtari_gerekli(
+    request: Request,
+    gelen: str | None = Security(_api_key_basligi),
+) -> str:
     """FastAPI dependency'si. Gecerliyse anahtarin kimligini (parmak izini) dondurur."""
     anahtarlar = gecerli_anahtarlar()
 
@@ -90,6 +96,14 @@ def api_anahtari_gerekli(gelen: str | None = Security(_api_key_basligi)) -> str:
 
     if not gelen or not _eslesiyor_mu(gelen, anahtarlar):
         log.warning("Reddedilen istek: gecersiz ya da eksik API anahtari.")
+        # Denetim loguna: kim (IP) hangi uca anahtarsiz/yanlis anahtarla girmeye calisti.
+        # Gelen yanlis anahtarin kendisini YAZMIYORUZ: belki gercek anahtarin yazim hatalisidir.
+        denetim.kaydet(
+            "yetkisiz_istek",
+            ip=ip_adresi(request),
+            yol=request.url.path,
+            neden="eksik" if not gelen else "gecersiz",
+        )
         raise _reddet()
 
     return anahtar_kimligi(gelen)

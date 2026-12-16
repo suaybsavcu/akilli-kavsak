@@ -18,6 +18,9 @@ ai/results/*.csv
 *.trips.xml
 ai/data/birlestir.nod.xml
 
+# Backend loglari (denetim logu IP adresi icerir, repoya girmez)
+backend/logs/
+
 # Frontend
 node_modules/
 .next/
