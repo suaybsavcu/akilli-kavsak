@@ -26,7 +26,7 @@ def calistir(ad, model=None):
     sure = [float(a.get("duration")) for a in araclar]
     return bekleme, sum(bekleme) / len(bekleme), sum(sure) / len(sure), len(araclar)
 
-
+if __name__ == "__main__":
 sabit_b, sabit_ort, sabit_sure, sabit_n = calistir("sabit")
 ajan_b, ajan_ort, ajan_sure, ajan_n = calistir("ajan", DQN.load("models/dqn_kavsak"))
 
