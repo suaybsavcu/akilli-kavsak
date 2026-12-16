@@ -27,19 +27,19 @@ def calistir(ad, model=None):
     return bekleme, sum(bekleme) / len(bekleme), sum(sure) / len(sure), len(araclar)
 
 if __name__ == "__main__":
-  sabit_b, sabit_ort, sabit_sure, sabit_n = calistir("sabit")
-  ajan_b, ajan_ort, ajan_sure, ajan_n = calistir("ajan", DQN.load("models/dqn_kavsak"))
+    sabit_b, sabit_ort, sabit_sure, sabit_n = calistir("sabit")
+    ajan_b, ajan_ort, ajan_sure, ajan_n = calistir("ajan", DQN.load("models/dqn_kavsak"))
 
-print(f"Sabit isik : ort. bekleme {sabit_ort:6.1f} sn | ort. yolculuk {sabit_sure:6.1f} sn | {sabit_n} arac gecti")
-print(f"Yapay zeka : ort. bekleme {ajan_ort:6.1f} sn | ort. yolculuk {ajan_sure:6.1f} sn | {ajan_n} arac gecti")
-print(f"Bekleme iyilesmesi: %{(sabit_ort - ajan_ort) / sabit_ort * 100:.1f}")
+    print(f"Sabit isik : ort. bekleme {sabit_ort:6.1f} sn | ort. yolculuk {sabit_sure:6.1f} sn | {sabit_n} arac gecti")
+    print(f"Yapay zeka : ort. bekleme {ajan_ort:6.1f} sn | ort. yolculuk {ajan_sure:6.1f} sn | {ajan_n} arac gecti")
+    print(f"Bekleme iyilesmesi: %{(sabit_ort - ajan_ort) / sabit_ort * 100:.1f}")
 
-plt.figure(figsize=(8, 4.5))
-plt.bar(["Sabit sureli isik", "Yapay zeka (DQN)"], [sabit_ort, ajan_ort], color=["#999999", "#2a7ab9"])
-for i, v in enumerate([sabit_ort, ajan_ort]):
-    plt.text(i, v, f"{v:.1f} sn", ha="center", va="bottom")
-plt.ylabel("Arac basi ortalama bekleme (sn)")
-plt.title("Kavsak: sabit isik vs yapay zeka")
-plt.tight_layout()
-plt.savefig("results/karsilastirma.png", dpi=150)
-print("Grafik: results/karsilastirma.png")
+    plt.figure(figsize=(8, 4.5))
+    plt.bar(["Sabit sureli isik", "Yapay zeka (DQN)"], [sabit_ort, ajan_ort], color=["#999999", "#2a7ab9"])
+    for i, v in enumerate([sabit_ort, ajan_ort]):
+        plt.text(i, v, f"{v:.1f} sn", ha="center", va="bottom")
+    plt.ylabel("Arac basi ortalama bekleme (sn)")
+    plt.title("Kavsak: sabit isik vs yapay zeka")
+    plt.tight_layout()
+    plt.savefig("results/karsilastirma.png", dpi=150)
+    print("Grafik: results/karsilastirma.png")
