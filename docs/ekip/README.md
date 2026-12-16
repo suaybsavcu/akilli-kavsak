@@ -6,7 +6,7 @@
 | [mimari.md](mimari.md) | Parçalar nasıl bağlanıyor, API sözleşmesi, fail-safe kuralı |
 | [suayb.md](suayb.md) | Şuayb — AI Developer, proje sorumlusu |
 | [yakup.md](yakup.md) | Yakup — Backend (okuma tarafı) |
-| [atacan.md](atacan.md) | Atacan — Frontend |
+| [atacan.md](atacan.md) | Atacan — Frontend + biraz Backend |
 | [rumet.md](rumet.md) | Rumet — Backend (yazma + koruma) · Siber güvenlik |
 | [hhs-tasima.md](hhs-tasima.md) | Repoyu Happy Hacking Space organizasyonuna taşıma adımları |
 

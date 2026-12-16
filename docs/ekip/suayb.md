@@ -4,7 +4,7 @@
 
 ## Sorumluluk
 
-- Simülasyon (SUMO), RL ajanı ve ileride kameradan araç sayımı
+- `ai/` klasörünün **tek sahibi**: simülasyon (SUMO), RL ajanı, kameradan araç sayımı, fail-safe bekçisi
 - AI çıktısını backend'in kullanacağı arayüze bağlamak (`ai/src/servis.py`)
 - Haftalık toplantı, PR incelemeleri, belediye sunumu
 
@@ -27,7 +27,7 @@
 - [ ] Sayım çıktısını ajanın girdisine bağla
 - [ ] Arızalı sinyal tespiti (ışık uzun süre değişmiyorsa alarm)
 
-### Fail-safe (Rumet ile birlikte)
+### Fail-safe bekçisi (AI tarafı, Rumet dışarıdan test eder)
 - [ ] Ajan kararını kontrol eden bekçi katmanı: kural dışı karar → sabit programa dön
 - [ ] Ajan 15 sn cevap vermezse sabit programa dön
 

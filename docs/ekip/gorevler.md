@@ -2,14 +2,15 @@
 
 Kim neyi, hangi sırayla yapıyor. Ayrıntılar kişi dosyalarında: [Şuayb](suayb.md) · [Yakup](yakup.md) · [Atacan](atacan.md) · [Rumet](rumet.md)
 
-## Backend nasıl bölündü?
+## Kim nereye dokunuyor?
 
-| Yakup (okuma) | Rumet (yazma + koruma) |
+| Alan | Kim |
 |---|---|
-| FastAPI iskeleti, `/health` | Kimlik doğrulama (API anahtarı) |
-| `/kavsaklar`, `/ozet` | `POST /simulasyonlar`, `GET /simulasyonlar/{id}` |
-| WebSocket canlı yayın | Rate limit, CORS, denetim logu |
-| SQLite tabloları | Docker Compose, GitHub Actions |
+| `ai/` (simülasyon, RL ajanı, YOLO, fail-safe bekçisi) | **Yalnızca Şuayb** |
+| Backend okuma: iskelet, `/health`, `/ozet`, WebSocket | Yakup |
+| Backend yazma + koruma: simülasyon başlatma, API anahtarı, rate limit, log, Docker, CI | Rumet |
+| Backend küçük parça: `/kavsaklar` + kavşak tablosu | Atacan |
+| Frontend: kıyas, canlı kavşak, senaryo sayfaları | Atacan |
 
 ## Bağımlılık sırası
 
@@ -36,7 +37,7 @@ Atacan, Yakup ve Rumet beklemek zorunda değil: [mimari.md](mimari.md)'deki örn
 |---|---|
 | Şuayb | Max Pressure kıyası, `simulasyon_akisi()` |
 | Yakup | Gerçek `/ozet`, WebSocket |
-| Atacan | Canlı kavşak sayfası, fail-safe uyarısı |
+| Atacan | Canlı kavşak sayfası, fail-safe uyarısı, `/kavsaklar` ucu |
 | Rumet | Simülasyon başlatma uçları, rate limit, log, fail-safe testi |
 
 **Sprint 2 sonu demo:** Simülasyon başlat → canlı kavşak aksın → sonunda kıyas tablosu.
