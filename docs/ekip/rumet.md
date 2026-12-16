@@ -34,6 +34,17 @@ Trafik ışığı **kritik altyapıdır**. Rumet'in işi hem backend'in güvenli
 - KVKK notu: kamera görüntüsü saklama kuralları (bulanıklaştırma kodunu Şuayb yazar)
 - Belediye için kısa "güvenlik özeti"
 
+## Git
+
+Rehber: [git-rehberi.md](git-rehberi.md)
+
+- [ ] Git'i kur, `user.name` / `user.email` ayarla, davetini kabul et, repoyu `clone`la
+- [ ] **İlk PR (ısınma):** `SECURITY.md` dosyasını ekle → dal: `rumet/security-md`
+- [ ] Her iş için ayrı dal ve PR: `rumet/api-anahtari`, `rumet/rate-limit`, `rumet/docker`
+- [ ] Repoda sızmış gizli bilgi var mı diye geçmişi tara (`gitleaks` ya da GitHub secret scanning). Bulursan: anahtarı **önce iptal et**, sonra Şuayb'a haber ver
+- [ ] GitHub Actions kurunca PR'larda testler kırmızıysa merge edilmesin diye Şuayb'la birlikte kural ekle
+- [ ] Commit imzalama (isteğe bağlı): SSH anahtarıyla `Verified` rozetli commit
+
 ## Bitti sayılır, eğer…
 
 Anahtarsız istek `401` alıyor, simülasyon arka planda çalışıp sonucu dönüyor, `docker compose up` ile sistem ayağa kalkıyor, PR'larda testler otomatik çalışıyor.

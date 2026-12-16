@@ -31,6 +31,16 @@
 - [ ] Ajan kararını kontrol eden bekçi katmanı: kural dışı karar → sabit programa dön
 - [ ] Ajan 15 sn cevap vermezse sabit programa dön
 
+## Git
+
+Şuayb repo sahibi; Git düzeninin bekçisi.
+
+- [ ] Her işi kendi dalında yap (`suayb/servis-py`), `main`'e de PR ile gir. Ekip için örnek olsun
+- [ ] `main` dalını koru: **Settings → Branches → Add rule** → PR zorunlu, en az 1 onay, force push kapalı
+- [ ] Arkadaşların ilk PR'larını incele ve merge et (onlar için ilk "başarılı PR" deneyimi)
+- [ ] Haftalık toplantıda açık PR'lara bak: 3 günden eski PR kalmasın
+- [ ] `ai/models/` ve `ai/data/` büyüyorsa 50 MB üstü dosyaları repoya koyma (Git LFS ya da link)
+
 ## Bitti sayılır, eğer…
 
 Kod `ai/` altında, `cd ai && python src/...` ile çalışıyor, sonucu README'de güncel.

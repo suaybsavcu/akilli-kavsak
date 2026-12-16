@@ -22,6 +22,10 @@ Kim neyi, hangi sırayla yapıyor. Ayrıntılar kişi dosyalarında: [Şuayb](su
 
 Atacan, Yakup ve Rumet beklemek zorunda değil: [mimari.md](mimari.md)'deki örnek JSON'la hemen başlarlar.
 
+## Sprint 0 (ilk gün) — "Git'e hazır ol"
+
+Herkes [git-rehberi.md](git-rehberi.md)'yi takip eder: Git kurulumu → davet → `clone` → kendi dosyasındaki **ilk PR (ısınma)** görevi. Şuayb hepsini merge eder. Bu bitmeden Sprint 1'e geçilmez.
+
 ## Sprint 1 (ilk 2 hafta) — "Herkes ayağa kalksın"
 
 | Kişi | İş | Çıktı |

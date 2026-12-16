@@ -33,7 +33,7 @@ Her iki taraf da **aynı trafikle** (aynı rastgelelik tohumu) çalıştırıld�
 | **Atacan** | Frontend · Backend (küçük parça) | [`frontend/`](frontend/) · [`backend/`](backend/) | [docs/ekip/atacan.md](docs/ekip/atacan.md) |
 | **Rumet** | Backend (yazma + koruma) · Siber güvenlik | [`backend/`](backend/) · [`security/`](security/) | [docs/ekip/rumet.md](docs/ekip/rumet.md) |
 
-Ortak görev panosu: [docs/ekip/gorevler.md](docs/ekip/gorevler.md) · Mimari ve API sözleşmesi: [docs/ekip/mimari.md](docs/ekip/mimari.md) · Katkı kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
+Ortak görev panosu: [docs/ekip/gorevler.md](docs/ekip/gorevler.md) · Mimari ve API sözleşmesi: [docs/ekip/mimari.md](docs/ekip/mimari.md) · Katkı kuralları: [CONTRIBUTING.md](CONTRIBUTING.md) · **Git rehberi:** [docs/ekip/git-rehberi.md](docs/ekip/git-rehberi.md)
 
 ---
 
