@@ -2,7 +2,15 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+
+# Gizli degerler: hicbir .env dosyasi repoya girmez (.env, .env.local, .env.production ...)
+# Yalnizca degersiz sablon olan .env.example girer.
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 
 # SUMO ciktilari (her calistirmada yeniden olusur)
 ai/results/*_trip.xml

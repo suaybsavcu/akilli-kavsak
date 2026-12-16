@@ -7,6 +7,26 @@ Python + FastAPI. AI sonuçlarını ve canlı kavşak durumunu frontend'e sunar.
 
 Uç listesi ve JSON biçimi: [docs/ekip/mimari.md](../docs/ekip/mimari.md#api-sözleşmesi-v0)
 
+## Gizli değerler
+
+`.env.example` dosyasını `.env` olarak kopyalayıp içini doldurun. `.env` repoya girmez.
+
+```bash
+cp .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(32))"   # güçlü bir API anahtarı üretir
+```
+
+## Kimlik doğrulama
+
+Yazma uçları `auth.py` içindeki `api_anahtari_gerekli` dependency'si ile korunur. İstemci anahtarı `X-API-Key` başlığında gönderir. Anahtar eksik ya da yanlışsa cevap `401` olur. Kullanım örneği `auth.py` dosyasının başında.
+
+## Testler
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
 ## Çalıştırma
 
 *(İskelet kurulunca buraya yazılacak.)* Beklenen:
