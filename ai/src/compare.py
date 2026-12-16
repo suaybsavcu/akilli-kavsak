@@ -27,8 +27,8 @@ def calistir(ad, model=None):
     return bekleme, sum(bekleme) / len(bekleme), sum(sure) / len(sure), len(araclar)
 
 if __name__ == "__main__":
-sabit_b, sabit_ort, sabit_sure, sabit_n = calistir("sabit")
-ajan_b, ajan_ort, ajan_sure, ajan_n = calistir("ajan", DQN.load("models/dqn_kavsak"))
+  sabit_b, sabit_ort, sabit_sure, sabit_n = calistir("sabit")
+  ajan_b, ajan_ort, ajan_sure, ajan_n = calistir("ajan", DQN.load("models/dqn_kavsak"))
 
 print(f"Sabit isik : ort. bekleme {sabit_ort:6.1f} sn | ort. yolculuk {sabit_sure:6.1f} sn | {sabit_n} arac gecti")
 print(f"Yapay zeka : ort. bekleme {ajan_ort:6.1f} sn | ort. yolculuk {ajan_sure:6.1f} sn | {ajan_n} arac gecti")
