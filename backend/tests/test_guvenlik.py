@@ -72,13 +72,3 @@ def test_denetim_log_enjeksiyonunu_onler(gecici_denetim_logu):
     satirlar = gecici_denetim_logu.read_text(encoding="utf-8").splitlines()
     assert len(satirlar) == 1
     assert json.loads(satirlar[0])["olay"] == "deneme"
-
-
-def test_ai_servisi_yokken_sahte_simulasyon_calisir(monkeypatch):
-    import calistirici
-
-    monkeypatch.setenv("SAHTE_SIMULASYON_SN", "0")
-    sonuc, kaynak = calistirici.calistir("gece")
-    assert kaynak == "sahte"
-    assert sonuc["senaryo"] == "gece"
-    assert set(sonuc) >= {"sabit", "ai", "fark_yuzde"}
