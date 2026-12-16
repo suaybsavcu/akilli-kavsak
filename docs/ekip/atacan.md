@@ -4,31 +4,31 @@
 
 ## Sorumluluk
 
-Projenin "vitrin"i: belediyeye ve topluluğa gösterilecek web paneli. Belediye sunumunda ekranda görünen şey bu olacak.
+Belediyeye ve topluluğa gösterilecek web paneli. **Üç sayfa yeterli.**
 
 ## Görevler
 
-### Başlangıç (1. hafta)
+### Sprint 1 — İskelet + Kıyas
 - [ ] `frontend/` içinde Next.js iskeleti, README'de çalıştırma komutu
-- [ ] Backend hazır olana kadar [mimari.md](mimari.md)'deki örnek JSON'larla sahte veri (mock) kullan
-- [ ] Sayfa planı: Ana sayfa, Kavşak paneli, Kıyas, Hakkında
+- [ ] **Kıyas sayfası:** sabit ışık vs AI; bekleme, yolculuk süresi, geçen araç (büyük sayılar + çubuk grafik)
+- [ ] Backend hazır olana kadar [mimari.md](mimari.md)'deki örnek JSON'la sahte veri (mock)
 
-### Faz 2
-- [ ] **Kıyas sayfası:** sabit ışık vs AI; bekleme, yolculuk süresi, geçen araç (çubuk grafik + büyük sayılar)
-- [ ] **Canlı kavşak:** kuşbakışı kavşak çizimi; aktif yeşil yön, şerit başına kuyruktaki araç sayısı (WebSocket)
+### Sprint 2 — Canlı kavşak
+- [ ] **Canlı kavşak sayfası:** kuşbakışı kavşak; aktif yeşil yön, şerit başına kuyruktaki araç sayısı (WebSocket)
 - [ ] `kaynak: "sabit_yedek"` gelince kırmızı uyarı bandı (fail-safe devrede)
-- [ ] **Senaryo seç:** sabah pik / akşam pik / gece → simülasyonu başlat, ilerlemeyi göster
-- [ ] Mobil uyumlu
 
-### Faz 3
-- [ ] Mevcut tanıtım sitesini (`docs/index.html`) panelle aynı görsel dile getir
-- [ ] Türkçe / İngilizce dil seçeneği (belediye + yabancı yarışmalar için)
-- [ ] Erişilebilirlik: renk körü dostu renkler, klavyeyle gezinme
+### Sprint 3 — Senaryo
+- [ ] **Senaryo sayfası:** sabah pik / akşam pik / gece seç → başlat → bitince kıyas sayfasına git
+- [ ] Telefonda düzgün görünsün
 
-### Güvenlik (Rumet ile birlikte)
-- [ ] API adresi ve anahtarlar `.env.local` içinde, repoda değil
-- [ ] Kullanıcıdan gelen hiçbir veri `dangerouslySetInnerHTML` ile basılmaz
+### Sonra (zaman olursa)
+- Tanıtım sitesini (`docs/index.html`) panelle aynı görünüme getirmek
+- Türkçe / İngilizce dil seçeneği
+
+## Kural
+
+API adresi `.env.local` içinde, repoda değil.
 
 ## Bitti sayılır, eğer…
 
-`frontend/README.md`'deki komutla açılıyor, backend kapalıyken de mock veriyle çalışıyor, telefonda düzgün görünüyor.
+`frontend/README.md`'deki komutla açılıyor, backend kapalıyken de mock veriyle çalışıyor.

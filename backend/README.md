@@ -1,6 +1,7 @@
 # backend/ — API
 
-**Sorumlu:** Yakup · Görevler: [docs/ekip/yakup.md](../docs/ekip/yakup.md)
+**Sorumlular:** Yakup (okuma uçları, WebSocket) · Rumet (simülasyon başlatma, kimlik doğrulama, Docker)
+Görevler: [yakup.md](../docs/ekip/yakup.md) · [rumet.md](../docs/ekip/rumet.md)
 
 Python + FastAPI. AI sonuçlarını ve canlı kavşak durumunu frontend'e sunar.
 

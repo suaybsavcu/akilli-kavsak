@@ -1,36 +1,29 @@
-# Yakup — Backend
+# Yakup — Backend (okuma tarafı)
 
-**Klasör:** `backend/` · **Yığın:** Python + FastAPI, SQLite → PostgreSQL
+**Klasör:** `backend/` (Rumet ile ortak) · **Yığın:** Python + FastAPI, SQLite
 
 ## Sorumluluk
 
-AI'ın ürettiği sonuçları saklamak ve panele sunmak. Frontend'in tek konuştuğu yer backend'dir; frontend AI koduna doğrudan dokunmaz.
+AI sonuçlarını saklayıp panele **göstermek**. Frontend'in veri çektiği uçlar Yakup'ta.
+Simülasyon başlatma, kimlik doğrulama, Docker ve otomatik testler Rumet'te ([rumet.md](rumet.md)).
 
 ## Görevler
 
-### Başlangıç (1. hafta)
+### Sprint 1 — İskelet
 - [ ] `backend/` içinde FastAPI iskeleti: `main.py`, `requirements.txt`, README'de çalıştırma komutu
 - [ ] `GET /api/health`
-- [ ] `GET /api/kavsaklar/{id}/ozet`: önce sabit JSON dön, Şuayb `servis.py`'yi bitirince ona bağla
+- [ ] `GET /api/kavsaklar/{id}/ozet`: önce sabit JSON dön ([mimari.md](mimari.md)'deki örnek)
 - [ ] Swagger (`/docs`) açık olsun ki Atacan uçları oradan görsün
 
-### Faz 2
-- [ ] Veritabanı: `kavsaklar`, `simulasyonlar`, `olcumler` tabloları
-- [ ] `POST /api/simulasyonlar`: simülasyonu arka planda başlat (BackgroundTasks ya da kuyruk), hemen `run_id` dön
-- [ ] `GET /api/simulasyonlar/{run_id}`: durum (`bekliyor` / `calisiyor` / `bitti` / `hata`) ve sonuç
+### Sprint 2 — Gerçek veri
+- [ ] `/ozet`'i Şuayb'ın `ozet_hesapla()` fonksiyonuna bağla
+- [ ] `GET /api/kavsaklar`: kavşak listesi
 - [ ] WebSocket `/api/ws/kavsaklar/{id}`: `simulasyon_akisi()` çıktısını canlı yayınla
-- [ ] CORS: yalnızca frontend adresine izin
+- [ ] SQLite: `kavsaklar` ve `olcumler` tabloları
 
-### Faz 3
-- [ ] Docker: `backend/Dockerfile` + kökte `docker-compose.yml` (backend + frontend + db), CommunityHub'daki gibi
-- [ ] Testler: her uç için en az bir `pytest` testi
-- [ ] GitHub Actions ile testlerin her PR'da otomatik çalışması
-
-### Güvenlik (Rumet ile birlikte)
-- [ ] `POST` uçlarına API anahtarı ya da JWT
-- [ ] İstek sınırı (rate limit)
-- [ ] Gizli bilgiler yalnızca `.env` içinde; repoya `.env.example` konur
+### Sprint 3
+- [ ] Kendi uçların için birer `pytest` testi (otomatik çalıştırmayı Rumet kuruyor)
 
 ## Bitti sayılır, eğer…
 
-`backend/README.md`'deki komutla ayağa kalkıyor, [mimari.md](mimari.md)'deki JSON biçimini birebir dönüyor, testleri geçiyor.
+`backend/README.md`'deki komutla ayağa kalkıyor ve [mimari.md](mimari.md)'deki JSON biçimini birebir dönüyor.

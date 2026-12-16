@@ -7,7 +7,7 @@ Bu dosya, dört parçanın birbirine **nasıl bağlandığını** anlatır. Biri
 ```
  ┌──────────────┐     ┌──────────────────────┐     ┌──────────────┐     ┌──────────────┐
  │ Kaynak       │     │ ai/  (Şuayb)         │     │ backend/     │     │ frontend/    │
- │ SUMO simül.  │ ──▶ │ YOLO araç sayımı     │ ──▶ │ (Yakup)      │ ──▶ │ (Atacan)     │
+ │ SUMO simül.  │ ──▶ │ YOLO araç sayımı     │ ──▶ │ Yakup+Rumet  │ ──▶ │ (Atacan)     │
  │ ya da kamera │     │ RL ajanı: faz kararı │     │ FastAPI + DB │     │ Web paneli   │
  └──────────────┘     └──────────────────────┘     └──────────────┘     └──────────────┘
                                  ▲                         ▲                    ▲
@@ -39,14 +39,16 @@ Ekip başka bir yığında anlaşırsa bu tablo güncellenir.
 
 Tüm yollar `/api` altında. JSON döner.
 
-| Yöntem | Yol | Ne yapar | Kimlik |
-|---|---|---|---|
-| GET | `/api/health` | Servis ayakta mı | Yok |
-| GET | `/api/kavsaklar` | Kayıtlı kavşak listesi | Yok |
-| GET | `/api/kavsaklar/{id}/ozet` | Sabit ışık vs AI kıyas sonuçları | Yok |
-| WS | `/api/ws/kavsaklar/{id}` | Canlı durum: aktif faz, şerit kuyrukları | Yok (salt okunur) |
-| POST | `/api/simulasyonlar` | Yeni simülasyon başlat (senaryo seçerek) | **Gerekli** |
-| GET | `/api/simulasyonlar/{run_id}` | Çalışmanın durumu ve sonucu | Yok |
+| Yöntem | Yol | Ne yapar | Kimlik | Yazan |
+|---|---|---|---|---|
+| GET | `/api/health` | Servis ayakta mı | Yok | Yakup |
+| GET | `/api/kavsaklar` | Kayıtlı kavşak listesi | Yok | Yakup |
+| GET | `/api/kavsaklar/{id}/ozet` | Sabit ışık vs AI kıyas sonuçları | Yok | Yakup |
+| WS | `/api/ws/kavsaklar/{id}` | Canlı durum: aktif faz, şerit kuyrukları | Yok (salt okunur) | Yakup |
+| POST | `/api/simulasyonlar` | Yeni simülasyon başlat (senaryo seçerek) | **API anahtarı** | Rumet |
+| GET | `/api/simulasyonlar/{run_id}` | Çalışmanın durumu ve sonucu | Yok | Rumet |
+
+API anahtarı istek başlığında gönderilir: `X-API-Key: ...`
 
 ### Örnek: `GET /api/kavsaklar/1/ozet`
 
@@ -79,7 +81,7 @@ Tüm yollar `/api` altında. JSON döner.
 
 ### AI tarafının backend'e verdiği arayüz
 
-Şuayb `ai/src/servis.py` içinde şu iki fonksiyonu sağlar; Yakup backend'den bunları çağırır:
+Şuayb `ai/src/servis.py` içinde şu iki fonksiyonu sağlar; backend (Yakup ve Rumet) bunları çağırır:
 
 ```python
 def ozet_hesapla(senaryo: str) -> dict: ...         # yukarıdaki /ozet JSON'unu döner
