@@ -1,15 +1,24 @@
 """Simulasyonu gercekten calistiran parca: AI tarafina (Suayb'in servis.py'si) kopru.
 
-``ai/src/servis.py`` henuz yazilmadi. O gelene kadar burasi mimari.md'deki ornek
-sonucu donen SAHTE bir simulasyon kullanir. Sonucta ``veri_kaynagi`` alani
-"sahte" ya da "ai" olur; panel sahte veriyi gercek sanmasin.
+``ai/src/servis.py`` yuklenemezse (dosya yoksa ya da SUMO / model paketleri kurulu
+degilse) mimari.md'deki ornek sonucu donen SAHTE bir simulasyon kullanilir. Sonucta
+``veri_kaynagi`` alani "sahte" ya da "ai" olur; panel sahte veriyi gercek sanmasin.
+``SIMULASYON_KAYNAGI=sahte`` servis.py olsa bile sahte veriyi zorlar (demo ve testler icin).
 
 ``ai/`` klasorune dokunmuyoruz; yalnizca oradaki fonksiyonu cagiriyoruz.
+
+Backend simulasyonu ``ayri_surecte_calistir`` ile AYRI BIR SURECTE (process) calistirir:
+- Zaman asimi: takilan bir simulasyon suresi dolunca oldurulur. Thread oldurulemez,
+  surec oldurulebilir.
+- Yalitim: servis.py'nin os.chdir'i yalnizca kendi surecini etkiler; ayni anda
+  calisan simulasyonlar birbirinin calisma klasorunu bozamaz.
+- Cokme yalitimi: SUMO cokerse API sunucusu ayakta kalir.
 """
 
 from __future__ import annotations
 
 import logging
+import multiprocessing
 import os
 import sys
 import threading
@@ -44,6 +53,9 @@ def _ai_servisini_yukle() -> None:
         if _yuklendi:
             return
         _yuklendi = True
+        if os.environ.get("SIMULASYON_KAYNAGI", "").strip().lower() == "sahte":
+            log.warning("SIMULASYON_KAYNAGI=sahte; SAHTE simulasyon kullaniliyor.")
+            return
         if not (AI_SRC / "servis.py").exists():
             log.warning("ai/src/servis.py yok; SAHTE simulasyon kullaniliyor.")
             return
@@ -63,3 +75,62 @@ def calistir(senaryo: str) -> tuple[dict, str]:
     if _ai_fonksiyonu is not None:
         return _ai_fonksiyonu(senaryo), "ai"
     return _sahte_ozet(senaryo), "sahte"
+
+
+# ---------------------------------------------------------------- ayri surec + zaman asimi
+
+
+class ZamanAsimi(Exception):
+    """Simulasyon izin verilen surede bitmedi; alt surec olduruldu."""
+
+
+class AltSurecHatasi(Exception):
+    """Simulasyon alt surecinde bir hata oldu (ayrinti alt surecin loglarinda)."""
+
+
+def _alt_surec_hedefi(senaryo: str, baglanti) -> None:
+    """Alt surecte calisir. Sonucu boruyla (pipe) ana surece yollar."""
+    try:
+        sonuc, kaynak = calistir(senaryo)
+        baglanti.send(("tamam", sonuc, kaynak))
+    except Exception as hata:
+        # Ayrinti bu surecin loguna; ana surece yalnizca hatanin turu gider.
+        log.exception("Alt surecte simulasyon hatasi")
+        baglanti.send(("hata", type(hata).__name__, None))
+    finally:
+        baglanti.close()
+
+
+def _sureci_kapat(surec) -> None:
+    if surec.is_alive():
+        surec.terminate()  # nazikce (SIGTERM)
+        surec.join(5)
+    if surec.is_alive():
+        surec.kill()  # zorla (SIGKILL)
+    surec.join(5)
+
+
+def ayri_surecte_calistir(senaryo: str, zaman_asimi_sn: float) -> tuple[dict, str]:
+    """``calistir``'i ayri bir surecte calistirir. Sure dolarsa sureci oldurup ZamanAsimi firlatir."""
+    # "spawn": temiz bir Python sureci baslatir. Linux'taki varsayilan "fork", thread'li bir
+    # programi (bizim sunucu) kopyalarken kilitlenmelere yol acabilir. Her isletim sisteminde
+    # ayni davranis icin spawn kullaniyoruz.
+    ctx = multiprocessing.get_context("spawn")
+    alici, verici = ctx.Pipe(duplex=False)
+    surec = ctx.Process(target=_alt_surec_hedefi, args=(senaryo, verici), daemon=True)
+    surec.start()
+    verici.close()  # ana surecte yazma ucunu kapat; alt surec olurse recv EOF alsin
+    try:
+        if not alici.poll(zaman_asimi_sn):
+            raise ZamanAsimi(f"{zaman_asimi_sn} sn icinde bitmedi")
+        try:
+            durum, a, b = alici.recv()
+        except EOFError as hata:
+            raise AltSurecHatasi("Alt surec sonuc gondermeden kapandi") from hata
+    finally:
+        _sureci_kapat(surec)
+        alici.close()
+
+    if durum != "tamam":
+        raise AltSurecHatasi(f"Alt surecte hata: {a}")
+    return a, b

@@ -45,3 +45,39 @@ def test_servis_yuklenemezse_sahteye_doner(temiz_calistirici):
     (temiz_calistirici / "servis.py").write_text("import olmayan_paket_xyz\n", encoding="utf-8")
     sonuc, kaynak = calistirici.calistir("gece")
     assert kaynak == "sahte"
+
+
+# ---------------------------------------------------------------- ayri surec (gercek alt surec acar)
+
+
+@pytest.fixture
+def sahte_kaynak(monkeypatch):
+    # Alt surec bu ortam degiskenlerini miras alir; gercek SUMO hic calismaz.
+    monkeypatch.setenv("SIMULASYON_KAYNAGI", "sahte")
+    monkeypatch.setenv("SAHTE_SIMULASYON_SN", "0")
+
+
+def test_ayri_surecte_sonuc_doner(sahte_kaynak):
+    sonuc, kaynak = calistirici.ayri_surecte_calistir("aksam_pik", zaman_asimi_sn=60)
+    assert kaynak == "sahte"
+    assert sonuc["senaryo"] == "aksam_pik"
+
+
+def test_ayri_surec_zaman_asiminda_oldurulur(sahte_kaynak, monkeypatch):
+    monkeypatch.setenv("SAHTE_SIMULASYON_SN", "30")
+    import time
+
+    basla = time.monotonic()
+    with pytest.raises(calistirici.ZamanAsimi):
+        calistirici.ayri_surecte_calistir("gece", zaman_asimi_sn=2)
+    # 30 sn beklemeden, zaman asimindan hemen sonra donmeli
+    assert time.monotonic() - basla < 20
+
+
+def test_sahte_kaynak_zorlanabilir(temiz_calistirici, monkeypatch):
+    (temiz_calistirici / "servis.py").write_text(
+        "def ozet_hesapla(senaryo):\n    return {'kimden': 'ai'}\n", encoding="utf-8"
+    )
+    monkeypatch.setenv("SIMULASYON_KAYNAGI", "sahte")
+    _, kaynak = calistirici.calistir("gece")
+    assert kaynak == "sahte"

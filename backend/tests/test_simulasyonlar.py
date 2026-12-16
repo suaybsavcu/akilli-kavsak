@@ -30,6 +30,8 @@ def istemci(monkeypatch):
     simulasyonlar.ip_siniri.sifirla()
     simulasyonlar.anahtar_siniri.sifirla()
     monkeypatch.setattr(simulasyonlar.depo, "max_eszamanli", 2)
+    # Uc testleri hizli olsun: ayni surecte calistir. Ayri surec calistirici testlerinde.
+    monkeypatch.setattr(simulasyonlar.depo, "ayri_surec", False)
     monkeypatch.setattr(simulasyonlar.ip_siniri, "limit", 60)
     monkeypatch.setattr(simulasyonlar.anahtar_siniri, "limit", 5)
 
@@ -229,3 +231,34 @@ def test_istek_siniri_logu_sismez(istemci, monkeypatch, gecici_denetim_logu):
         istemci.get("/api/simulasyonlar/" + "0" * 32)
     asimlar = [o for o in _log_olaylari(gecici_denetim_logu) if o["olay"] == "istek_siniri_asildi"]
     assert len(asimlar) == 1
+
+
+# ---------------------------------------------------------------- zaman asimi
+
+
+def test_zaman_asimi_durumu_hata_yapar_ve_loglanir(istemci, monkeypatch, gecici_denetim_logu):
+    def asan(senaryo, sure):
+        raise calistirici.ZamanAsimi("test")
+
+    monkeypatch.setattr(simulasyonlar.depo, "ayri_surec", True)
+    monkeypatch.setattr(calistirici, "ayri_surecte_calistir", asan)
+    run_id = istemci.post("/api/simulasyonlar", json={}, headers=BASLIK).json()["run_id"]
+    govde = _bitmesini_bekle(istemci, run_id)
+    assert govde["durum"] == "hata"
+    assert "zaman asimi" in govde["hata"]
+    olaylar = [o["olay"] for o in _log_olaylari(gecici_denetim_logu)]
+    assert "simulasyon_zaman_asimi" in olaylar
+
+
+def test_zaman_asimindan_sonra_kapasite_bosalir(istemci, monkeypatch):
+    """Takilan simulasyon oldurulunce yeni simulasyon baslatilabilmeli."""
+
+    def asan(senaryo, sure):
+        raise calistirici.ZamanAsimi("test")
+
+    monkeypatch.setattr(simulasyonlar.depo, "max_eszamanli", 1)
+    monkeypatch.setattr(simulasyonlar.depo, "ayri_surec", True)
+    monkeypatch.setattr(calistirici, "ayri_surecte_calistir", asan)
+    run_id = istemci.post("/api/simulasyonlar", json={}, headers=BASLIK).json()["run_id"]
+    _bitmesini_bekle(istemci, run_id)
+    assert istemci.post("/api/simulasyonlar", json={}, headers=BASLIK).status_code == 202

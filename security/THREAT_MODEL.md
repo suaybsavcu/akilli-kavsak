@@ -75,11 +75,11 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 |---|---|
 | **Senaryo** | Biri binlerce istek atar ya da çok sayıda simülasyon başlatıp CPU'yu tüketir. Panel ve API cevap veremez hâle gelir. |
 | **Önlemler** | ✅ IP başına 60 istek/dk, anahtar başına 5 başlatma/dk. Aşılırsa `429` + `Retry-After`. |
-| | ✅ Aynı anda en fazla 1 simülasyon çalışır (`MAX_ESZAMANLI_SIMULASYON`). Fazlası `503` alır. |
+| | ✅ Aynı anda en fazla 2 simülasyon çalışır (`MAX_ESZAMANLI_SIMULASYON`). Fazlası `503` alır. |
+| | ✅ Her simülasyon ayrı bir süreçte çalışır ve en fazla 600 sn sürebilir (`SIMULASYON_ZAMAN_ASIMI_SN`). Süre aşılırsa süreç öldürülür, kapasite boşalır. SUMO çökerse API ayakta kalır. |
 | | ✅ Bellekte tutulan kayıt sayısının üst sınırı var (1000). |
 | | ✅ Log şişirmeye karşı sınır aşımı pencere başına yalnızca bir kez loglanır. |
 | **Açık kalan** | 🟡 Sayaçlar bellekte. Birden fazla worker ya da sunucu olursa ortak bir depo (Redis) gerekir. |
-| | ❌ Bir simülasyonun en uzun süresi sınırlı değil. Takılan bir iş kapasiteyi süresiz tutar. |
 | | ❌ Ağ seviyesinde büyük saldırıya karşı koruma yok (Cloudflare gibi). Belediye ortamında değerlendirilmeli. |
 | | ⚠️ Sahada DoS'un bedeli farklı: API çökerse **ışıklar durmamalı**. Ancak fail-safe (T4) sayesinde sabit programa dönülür. |
 
@@ -150,8 +150,10 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 | **Önlemler** | ✅ Dependabot haftalık tarar (pip ve GitHub Actions). |
 | | ✅ CI her PR'da `pip-audit` çalıştırır. |
 | | ✅ CI en az yetkiyle çalışır (`contents: read`). |
-| **Açık kalan** | ❌ `requirements.txt` sürümleri sabitlenmemiş. Bir kilit dosyası (lock file) gerekir. |
-| | ❌ Actions SHA ile sabitlenmeli (`@v4` yerine commit SHA). |
+| | ✅ Backend'in doğrudan bağımlılıkları `==` ile sabitlendi, Dependabot günceller. |
+| | ✅ Actions etiketle değil commit SHA ile sabitlendi. |
+| | ✅ CodeQL statik analizi her PR'da ve haftalık çalışır (Python + iş akışı dosyaları). |
+| **Açık kalan** | 🟡 Dolaylı bağımlılıklar sabit değil. Bir kilit dosyası (`pip-compile --generate-hashes`) Linux hedefi için üretilmeli. |
 
 ### T9. Kişisel veri (KVKK): I
 

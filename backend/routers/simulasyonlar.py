@@ -95,9 +95,19 @@ class SimulasyonDeposu:
     (SQLite) Yakup'un veritabani gelince eklenir.
     """
 
-    def __init__(self, max_eszamanli: int, max_kayit: int = 1000) -> None:
+    def __init__(
+        self,
+        max_eszamanli: int,
+        zaman_asimi_sn: float = 600,
+        max_kayit: int = 1000,
+        ayri_surec: bool = True,
+    ) -> None:
         self.max_eszamanli = max_eszamanli
+        self.zaman_asimi_sn = zaman_asimi_sn
         self.max_kayit = max_kayit
+        # True: her simulasyon ayri surecte, zaman asimli (calistirici.ayri_surecte_calistir).
+        # Testler hiz icin False yapar; o zaman ayni surecte, zaman asimisiz calisir.
+        self.ayri_surec = ayri_surec
         self._kayitlar: OrderedDict[str, dict] = OrderedDict()
         self._kilit = threading.Lock()
         self._havuz = ThreadPoolExecutor(max_workers=max_eszamanli, thread_name_prefix="simulasyon")
@@ -149,7 +159,22 @@ class SimulasyonDeposu:
             return
         self._guncelle(run_id, durum="calisiyor", baslama_zamani=_simdi())
         try:
-            sonuc, kaynak = calistirici.calistir(kayit["senaryo"])
+            if self.ayri_surec:
+                sonuc, kaynak = calistirici.ayri_surecte_calistir(kayit["senaryo"], self.zaman_asimi_sn)
+            else:
+                sonuc, kaynak = calistirici.calistir(kayit["senaryo"])
+        except calistirici.ZamanAsimi:
+            log.error("Simulasyon zaman asimina ugradi ve durduruldu: %s", run_id)
+            self._guncelle(
+                run_id, durum="hata", hata="Simulasyon zaman asimina ugradi.", bitis_zamani=_simdi()
+            )
+            denetim.kaydet(
+                "simulasyon_zaman_asimi",
+                run_id=run_id,
+                anahtar_id=kayit["anahtar_id"],
+                sure_sn=self.zaman_asimi_sn,
+            )
+            return
         except Exception:
             # Ayrintili hata yalnizca sunucu loguna. Istemciye ic detay (dosya yolu,
             # yigin izi) gostermiyoruz: saldirgana sistem hakkinda ipucu verir.
@@ -171,10 +196,12 @@ def _disa_ac(kayit: dict) -> SimulasyonDurumu:
 
 # ---------------------------------------------------------------- ayarlar ve uclar
 
-# Varsayilan 1: ai/src/servis.py calisirken os.chdir ile TUM programin calisma klasorunu
-# degistiriyor. Iki simulasyon ayni anda calisirsa birbirinin klasorunu bozabilir.
-# servis.py tam yol kullanacak sekilde duzeltilince 2'ye cikarilabilir.
-depo = SimulasyonDeposu(max_eszamanli=_ortam_sayisi("MAX_ESZAMANLI_SIMULASYON", 1))
+# Her simulasyon ayri bir surecte calistigi icin servis.py'nin os.chdir'i yalnizca kendi
+# surecini etkiler; ayni anda 2 simulasyon guvenle calisabilir.
+depo = SimulasyonDeposu(
+    max_eszamanli=_ortam_sayisi("MAX_ESZAMANLI_SIMULASYON", 2),
+    zaman_asimi_sn=_ortam_sayisi("SIMULASYON_ZAMAN_ASIMI_SN", 600),
+)
 ip_siniri = IstekSiniri("ip", limit=_ortam_sayisi("IP_SINIRI_DAKIKA", 60))
 anahtar_siniri = IstekSiniri("anahtar_baslatma", limit=_ortam_sayisi("BASLATMA_SINIRI_DAKIKA", 5))
 
