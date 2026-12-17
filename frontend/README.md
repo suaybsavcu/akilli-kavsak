@@ -46,4 +46,9 @@ npm run build
 
 - `app/`: sayfalar (klasör adı = adres)
 - `components/`: tekrar kullanılan parçalar (`OlcuKarti`)
-- `lib/`: API çağrıları (`api.ts`), veri tipleri (`tipler.ts`), örnek veri (`ornekVeri.ts`)
+- `lib/`: API çağrıları (`api.ts`), veri tipleri (`tipler.ts`), örnek veri (`ornekVeri.ts`), sayı biçimi (`bicim.ts`)
+- `public/yazitipi/`: Barlow ve Barlow Condensed, sitenin kendi sunucusundan (SIL OFL 1.1, lisans dosyaları yanında)
+
+## Görünüm
+
+Renkler trafik ışığından ve asfalttan (`app/globals.css` başındaki değişkenler): beton zemin, asfalt koyusu, kırmızı / sarı / yeşil ışık. Başlıklar Barlow Condensed, metin Barlow. Grafikte sabit ışık gri, yapay zekâ mavi.

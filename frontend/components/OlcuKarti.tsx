@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-
-const sayi = (n: number, basamak = 1) =>
-  new Intl.NumberFormat("tr-TR", { maximumFractionDigits: basamak }).format(n);
+import { farkYuzdesi, sayi } from "@/lib/bicim";
 
 type Props = {
   baslik: string;
@@ -17,73 +15,57 @@ type Props = {
 };
 
 export default function OlcuKarti({ baslik, birim, sabit, ai, azIyi, farkYuzde }: Props) {
-  const fark = farkYuzde ?? ((ai - sabit) / sabit) * 100;
+  const fark = farkYuzde ?? farkYuzdesi(sabit, ai);
   const aiIyi = azIyi ? fark < 0 : fark > 0;
   const enBuyuk = Math.max(sabit, ai) || 1;
   const basamak = birim === "araç" ? 0 : 1;
 
   const cubuklar = [
-    { ad: "Sabit ışık", deger: sabit, renk: "var(--seri-sabit)" },
-    { ad: "AI", deger: ai, renk: "var(--seri-ai)" },
+    { ad: "Sabit", tamAd: "Sabit ışık", deger: sabit, renk: "var(--seri-sabit)" },
+    { ad: "AI", tamAd: "Yapay zekâ", deger: ai, renk: "var(--seri-ai)" },
   ];
 
   return (
-    <section className="rounded-2xl border border-[var(--cizgi)] bg-[var(--yuzey)] p-5">
-      <h2 className="text-sm font-medium text-[var(--yazi-ikincil)]">{baslik}</h2>
-
-      <p className="mt-1 text-4xl font-semibold tabular-nums">
-        {sayi(ai, basamak)} <span className="text-lg font-normal text-[var(--yazi-ikincil)]">{birim}</span>
+    <section className="olcu">
+      <h2>{baslik}</h2>
+      <p className="olcu-deger">
+        {sayi(ai, basamak)}
+        <small>{birim}</small>
       </p>
-      <p className="text-xs text-[var(--yazi-ikincil)]">AI ile</p>
-
-      <p
-        className={`mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium ${
-          aiIyi ? "bg-[var(--iyi-zemin)] text-[var(--iyi-yazi)]" : "bg-[var(--kotu-zemin)] text-[var(--kotu-yazi)]"
-        }`}
-      >
-        <span aria-hidden>{fark < 0 ? "↓" : "↑"}</span>
-        %{sayi(Math.abs(fark))} {fark < 0 ? "daha az" : "daha fazla"}
-        <span className="sr-only">, sabit ışığa göre.</span>
-        <span className="font-normal">· {aiIyi ? "AI daha iyi" : "sabit ışık daha iyi"}</span>
+      <p className={`olcu-fark ${aiIyi ? "iyi" : "kotu"}`}>
+        <b>
+          {fark < 0 ? "↓" : "↑"} %{sayi(Math.abs(fark))} {fark < 0 ? "daha az" : "daha fazla"}
+        </b>{" "}
+        · sabit ışıkta {sayi(sabit, basamak)} {birim}
       </p>
 
-      <div className="mt-5 flex flex-col gap-[2px]" role="list" aria-label={`${baslik}: sabit ışık ve AI`}>
+      <ul className="cubuklar" aria-label={`${baslik}: sabit ışık ve yapay zekâ`}>
         {cubuklar.map((c) => (
           <Cubuk key={c.ad} {...c} oran={c.deger / enBuyuk} metin={`${sayi(c.deger, basamak)} ${birim}`} />
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
-function Cubuk({ ad, renk, oran, metin }: { ad: string; renk: string; oran: number; metin: string }) {
+function Cubuk({ ad, tamAd, renk, oran, metin }: { ad: string; tamAd: string; renk: string; oran: number; metin: string }) {
   const [acik, setAcik] = useState(false);
   return (
-    <div
-      role="listitem"
+    <li
+      className="cubuk"
       tabIndex={0}
-      className="group relative flex items-center gap-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-[var(--seri-ai)] rounded"
+      aria-label={`${tamAd}: ${metin}`}
       onMouseEnter={() => setAcik(true)}
       onMouseLeave={() => setAcik(false)}
       onFocus={() => setAcik(true)}
       onBlur={() => setAcik(false)}
     >
-      <span className="w-20 shrink-0 text-xs text-[var(--yazi-ikincil)]">{ad}</span>
-      <div className="flex flex-1 items-center gap-2">
-        <div
-          className="h-5 rounded-r"
-          style={{ width: `${Math.max(oran * 100, 1)}%`, background: renk }}
-        />
-        <span className="shrink-0 text-xs tabular-nums">{metin}</span>
-      </div>
-      {acik && (
-        <div
-          role="tooltip"
-          className="pointer-events-none absolute -top-8 left-20 z-10 whitespace-nowrap rounded-md bg-[var(--yazi)] px-2 py-1 text-xs text-[var(--yuzey)] shadow"
-        >
-          {ad}: {metin}
-        </div>
-      )}
-    </div>
+      <span className="cubuk-ad">{ad}</span>
+      <span className="cubuk-iz">
+        <span className="cubuk-dolgu" style={{ width: `calc((100% - 72px) * ${Math.max(oran, 0.01)})`, background: renk }} />
+        <span className="cubuk-deger">{metin}</span>
+      </span>
+      {acik && <span role="tooltip" className="ipucu-kutu">{tamAd}: {metin}</span>}
+    </li>
   );
 }
