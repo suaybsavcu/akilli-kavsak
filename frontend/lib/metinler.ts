@@ -9,6 +9,8 @@ const tr = {
     yapayZeka: "Yapay zekâ",
     sn: "sn",
     arac: "araç",
+    /** tek araç (İngilizcede tekil) */
+    aracTekil: "araç",
     tekrarDene: "Tekrar dene",
     deneniyor: "Deneniyor…",
     tamam: "Tamam",
@@ -152,6 +154,7 @@ const en: Metinler = {
     yapayZeka: "AI",
     sn: "s",
     arac: "vehicles",
+    aracTekil: "vehicle",
     tekrarDene: "Try again",
     deneniyor: "Trying…",
     tamam: "OK",

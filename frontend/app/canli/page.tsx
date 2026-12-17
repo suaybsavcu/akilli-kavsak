@@ -84,7 +84,7 @@ export default function CanliKavsakSayfasi() {
                 {mesaj.seritler.map((s) => (
                   <tr key={s.id}>
                     <th scope="row">{c.seritAdi[s.id] ?? s.id}</th>
-                    <td>{s.kuyruk_arac} {m.ortak.arac}</td>
+                    <td>{s.kuyruk_arac} {s.kuyruk_arac === 1 ? m.ortak.aracTekil : m.ortak.arac}</td>
                     <td>{sayi(s.bekleme_sn, 1, dil)} {m.ortak.sn}</td>
                   </tr>
                 ))}
