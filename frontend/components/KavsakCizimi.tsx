@@ -39,7 +39,19 @@ function isikRengi(yon: "kg" | "db", faz: Faz, sonYesil: Faz | null) {
   return ISIK.kirmizi;
 }
 
-export default function KavsakCizimi({ mesaj, sonYesil, ozet }: { mesaj: CanliMesaj; sonYesil: Faz | null; ozet: string }) {
+type KolAdlari = { bati: string; dogu: string; kuzey: string; guney: string };
+
+export default function KavsakCizimi({
+  mesaj,
+  sonYesil,
+  ozet,
+  kollar,
+}: {
+  mesaj: CanliMesaj;
+  sonYesil: Faz | null;
+  ozet: string;
+  kollar: KolAdlari;
+}) {
   const kuyruk = Object.fromEntries(mesaj.seritler.map((s) => [s.id, s.kuyruk_arac]));
   const kg = isikRengi("kg", mesaj.aktif_faz, sonYesil);
   const db = isikRengi("db", mesaj.aktif_faz, sonYesil);
@@ -117,10 +129,10 @@ export default function KavsakCizimi({ mesaj, sonYesil, ozet }: { mesaj: CanliMe
 
       {/* kol adları */}
       <g className="kavsak-ad">
-        <text x="12" y="160">Batı</text>
-        <text x="408" y="268" textAnchor="end">Doğu</text>
-        <text x="240" y="20">Kuzey</text>
-        <text x="180" y="408" textAnchor="end">Güney</text>
+        <text x="12" y="160">{kollar.bati}</text>
+        <text x="408" y="268" textAnchor="end">{kollar.dogu}</text>
+        <text x="240" y="20">{kollar.kuzey}</text>
+        <text x="180" y="408" textAnchor="end">{kollar.guney}</text>
       </g>
     </svg>
   );
