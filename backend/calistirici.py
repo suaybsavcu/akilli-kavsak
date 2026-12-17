@@ -88,10 +88,17 @@ class AltSurecHatasi(Exception):
     """Simulasyon alt surecinde bir hata oldu (ayrinti alt surecin loglarinda)."""
 
 
-def _alt_surec_hedefi(senaryo: str, baglanti) -> None:
-    """Alt surecte calisir. Sonucu boruyla (pipe) ana surece yollar."""
+def _alt_surec_hedefi(senaryo: str, baglanti, hedef: Callable[[str], tuple[dict, str]] | None = None) -> None:
+    """Alt surecte calisir. Sonucu boruyla (pipe) ana surece yollar.
+
+    ``hedef`` yalnizca testler icin: ``calistir`` yerine baska bir fonksiyon.
+    """
+    if os.name == "posix":
+        # Bu sureci yeni bir surec grubunun lideri yap. SUMO gibi bu surecin baslattigi
+        # programlar da bu gruba girer; zaman asiminda grubun tamamini tek seferde oldururuz.
+        os.setsid()
     try:
-        sonuc, kaynak = calistir(senaryo)
+        sonuc, kaynak = (hedef or calistir)(senaryo)
         baglanti.send(("tamam", sonuc, kaynak))
     except Exception as hata:
         # Ayrinti bu surecin loguna; ana surece yalnizca hatanin turu gider.
@@ -101,23 +108,51 @@ def _alt_surec_hedefi(senaryo: str, baglanti) -> None:
         baglanti.close()
 
 
+def _surec_agacini_oldur(pid: int) -> None:
+    """Alt sureci VE onun baslattigi her seyi (ornegin SUMO) oldurur.
+
+    Yalnizca alt sureci oldurmek yetmez: SUMO ayri bir program olarak calisir, ebeveyni
+    olunce oksuz kalir ve CPU yemeye devam eder. Bu da zaman asimini (DoS korumasini) bosa cikarir.
+    """
+    if os.name == "posix":
+        import signal
+
+        for sinyal in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.killpg(pid, sinyal)  # alt surec setsid yaptigi icin grup kimligi = pid
+            except (ProcessLookupError, PermissionError):
+                return
+            time.sleep(0.5)
+    else:
+        # Windows: /T alt surecin baslattigi tum surecleri de kapatir, /F zorla.
+        import subprocess
+
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True, check=False)
+
+
 def _sureci_kapat(surec) -> None:
+    if surec.is_alive() and surec.pid is not None:
+        _surec_agacini_oldur(surec.pid)
     if surec.is_alive():
-        surec.terminate()  # nazikce (SIGTERM)
-        surec.join(5)
-    if surec.is_alive():
-        surec.kill()  # zorla (SIGKILL)
+        surec.kill()  # son care
     surec.join(5)
+    if os.name == "posix" and surec.pid is not None:
+        # Alt surec kendisi bitmis olsa bile grubunda geride kalan (oksuz) bir program varsa temizle.
+        _surec_agacini_oldur(surec.pid)
 
 
-def ayri_surecte_calistir(senaryo: str, zaman_asimi_sn: float) -> tuple[dict, str]:
+def ayri_surecte_calistir(
+    senaryo: str,
+    zaman_asimi_sn: float,
+    hedef: Callable[[str], tuple[dict, str]] | None = None,
+) -> tuple[dict, str]:
     """``calistir``'i ayri bir surecte calistirir. Sure dolarsa sureci oldurup ZamanAsimi firlatir."""
     # "spawn": temiz bir Python sureci baslatir. Linux'taki varsayilan "fork", thread'li bir
     # programi (bizim sunucu) kopyalarken kilitlenmelere yol acabilir. Her isletim sisteminde
     # ayni davranis icin spawn kullaniyoruz.
     ctx = multiprocessing.get_context("spawn")
     alici, verici = ctx.Pipe(duplex=False)
-    surec = ctx.Process(target=_alt_surec_hedefi, args=(senaryo, verici), daemon=True)
+    surec = ctx.Process(target=_alt_surec_hedefi, args=(senaryo, verici, hedef), daemon=True)
     surec.start()
     verici.close()  # ana surecte yazma ucunu kapat; alt surec olurse recv EOF alsin
     try:

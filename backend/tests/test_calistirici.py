@@ -81,3 +81,56 @@ def test_sahte_kaynak_zorlanabilir(temiz_calistirici, monkeypatch):
     monkeypatch.setenv("SIMULASYON_KAYNAGI", "sahte")
     _, kaynak = calistirici.calistir("gece")
     assert kaynak == "sahte"
+
+
+# ---------------------------------------------------------------- surec agaci (SUMO oksuz kalmasin)
+
+TORUN_PID_DOSYASI = "TORUN_PID_DOSYASI"
+
+
+def _torun_baslatan_hedef(senaryo):
+    """SUMO'yu taklit eder: alt surec ayri bir program baslatir ve takilir."""
+    import os
+    import subprocess
+    import time
+
+    torun = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+    with open(os.environ[TORUN_PID_DOSYASI], "w") as f:
+        f.write(str(torun.pid))
+    time.sleep(120)
+    return {}, "sahte"
+
+
+def _yasiyor_mu(pid):
+    import os
+    import subprocess
+
+    if os.name == "posix":
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        # zombi (olmus ama toplanmamis) da olmus sayilir
+        try:
+            with open(f"/proc/{pid}/stat") as f:
+                return f.read().split()[2] != "Z"
+        except FileNotFoundError:
+            return False
+    cikti = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
+    return str(pid) in cikti
+
+
+def test_zaman_asiminda_torun_surec_de_oldurulur(tmp_path, monkeypatch):
+    import time
+
+    pid_dosyasi = tmp_path / "torun.pid"
+    monkeypatch.setenv(TORUN_PID_DOSYASI, str(pid_dosyasi))
+
+    with pytest.raises(calistirici.ZamanAsimi):
+        calistirici.ayri_surecte_calistir("gece", zaman_asimi_sn=5, hedef=_torun_baslatan_hedef)
+
+    torun_pid = int(pid_dosyasi.read_text())
+    son = time.monotonic() + 10
+    while _yasiyor_mu(torun_pid) and time.monotonic() < son:
+        time.sleep(0.2)
+    assert not _yasiyor_mu(torun_pid), "Alt surecin baslattigi program oksuz kaldi"

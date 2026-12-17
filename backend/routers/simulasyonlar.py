@@ -196,10 +196,12 @@ def _disa_ac(kayit: dict) -> SimulasyonDurumu:
 
 # ---------------------------------------------------------------- ayarlar ve uclar
 
-# Her simulasyon ayri bir surecte calistigi icin servis.py'nin os.chdir'i yalnizca kendi
-# surecini etkiler; ayni anda 2 simulasyon guvenle calisabilir.
+# Varsayilan 1. Ayri surec os.chdir sorununu cozdu, ama ai/ tarafi her calismada AYNI
+# dosyalara yaziyor (results/sabit_trip.xml, results/ajan_trip.xml). Iki simulasyon ayni anda
+# calisirsa birbirinin sonuc dosyasini ezer ve YANLIS sonuc cikar. Suayb her calisma icin
+# ayri cikti yolu verince (issue #15) 2'ye cikarilabilir.
 depo = SimulasyonDeposu(
-    max_eszamanli=_ortam_sayisi("MAX_ESZAMANLI_SIMULASYON", 2),
+    max_eszamanli=_ortam_sayisi("MAX_ESZAMANLI_SIMULASYON", 1),
     zaman_asimi_sn=_ortam_sayisi("SIMULASYON_ZAMAN_ASIMI_SN", 600),
 )
 ip_siniri = IstekSiniri("ip", limit=_ortam_sayisi("IP_SINIRI_DAKIKA", 60))

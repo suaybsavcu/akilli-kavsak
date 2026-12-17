@@ -75,8 +75,8 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 |---|---|
 | **Senaryo** | Biri binlerce istek atar ya da çok sayıda simülasyon başlatıp CPU'yu tüketir. Panel ve API cevap veremez hâle gelir. |
 | **Önlemler** | ✅ IP başına 60 istek/dk, anahtar başına 5 başlatma/dk. Aşılırsa `429` + `Retry-After`. |
-| | ✅ Aynı anda en fazla 2 simülasyon çalışır (`MAX_ESZAMANLI_SIMULASYON`). Fazlası `503` alır. |
-| | ✅ Her simülasyon ayrı bir süreçte çalışır ve en fazla 600 sn sürebilir (`SIMULASYON_ZAMAN_ASIMI_SN`). Süre aşılırsa süreç öldürülür, kapasite boşalır. SUMO çökerse API ayakta kalır. |
+| | ✅ Aynı anda en fazla 1 simülasyon çalışır (`MAX_ESZAMANLI_SIMULASYON`). Fazlası `503` alır. `ai/` tarafı her çalışmada aynı sonuç dosyalarına yazdığı için #15 kapanana kadar 1'de kalır. |
+| | ✅ Her simülasyon ayrı bir süreçte çalışır ve en fazla 600 sn sürebilir (`SIMULASYON_ZAMAN_ASIMI_SN`). Süre aşılırsa süreç **ve başlattığı SUMO** birlikte öldürülür (Linux'ta süreç grubu, Windows'ta `taskkill /T`), kapasite boşalır. SUMO çökerse API ayakta kalır. |
 | | ✅ Bellekte tutulan kayıt sayısının üst sınırı var (1000). |
 | | ✅ Log şişirmeye karşı sınır aşımı pencere başına yalnızca bir kez loglanır. |
 | **Açık kalan** | 🟡 Sayaçlar bellekte. Birden fazla worker ya da sunucu olursa ortak bir depo (Redis) gerekir. |
