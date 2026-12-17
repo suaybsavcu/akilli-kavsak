@@ -45,9 +45,9 @@ npm run build
 ## Klasörler
 
 - `app/`: sayfalar (klasör adı = adres)
-- `components/`: tekrar kullanılan parçalar (`OlcuKarti`)
+- `components/`: tekrar kullanılan parçalar (`UstBar`, `KucukGrafik`)
 - `lib/`: API çağrıları (`api.ts`), veri tipleri (`tipler.ts`), örnek veri (`ornekVeri.ts`), sayı biçimi (`bicim.ts`)
 
 ## Görünüm
 
-Trafik kontrol merkezi ekranı: koyu asfalt zemin, sinyal sarısı (amber) vurgu, yol çizgisi gibi kesik ayraçlar (`app/globals.css` başındaki değişkenler). Metin IBM Plex Sans, rakamlar IBM Plex Mono; ikisi de `@fontsource` paketinden, sitenin kendi sunucusundan yüklenir (SIL OFL 1.1). Grafikte sabit ışık gri, yapay zekâ amber.
+Sade bir sonuç raporu: açık zemin, sonuç tablosu, her ölçü için küçük bir grafik ve "Nasıl ölçüldü?" bölümü. Yazı tipi ve renkler ekibin tanıtım sitesiyle (`docs/index.html`) aynı: Overpass (`@fontsource/overpass`, sitenin kendi sunucusundan, SIL OFL 1.1), asfalt koyusu ve şerit sarısı. Grafikte sabit ışık açık gri, yapay zekâ koyu.

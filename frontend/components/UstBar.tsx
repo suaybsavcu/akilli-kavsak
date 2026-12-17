@@ -3,23 +3,28 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const SEKMELER = [{ yol: "/kiyas", ad: "Kıyas" }];
+const SAYFALAR = [{ yol: "/kiyas", ad: "Kıyas" }];
 
 export default function UstBar() {
   const yol = usePathname();
   return (
     <header className="ust">
-      <Link href="/" className="logo" aria-label="Akıllı Kavşak, ana sayfa">
-        <span className="isik" aria-hidden><i /><i /><i /></span>
-        <span className="logo-yazi">Akıllı <b>Kavşak</b></span>
-      </Link>
-      <nav aria-label="Sayfalar">
-        {SEKMELER.map((s) => (
-          <Link key={s.yol} href={s.yol} className={`sekme${yol === s.yol ? " aktif" : ""}`} aria-current={yol === s.yol ? "page" : undefined}>
-            {s.ad}
-          </Link>
-        ))}
-      </nav>
+      <div className="sarmal">
+        <Link href="/kiyas" className="logo">
+          <span className="logo-isik" aria-hidden><i /><i /><i /></span>
+          Akıllı Kavşak
+        </Link>
+        <nav aria-label="Panel sayfaları">
+          {SAYFALAR.map((s) => (
+            <Link key={s.yol} href={s.yol} aria-current={yol === s.yol ? "page" : undefined}>
+              {s.ad}
+            </Link>
+          ))}
+          <a href="https://suaybsavcu.github.io/akilli-kavsak/" target="_blank" rel="noopener noreferrer">
+            Proje sitesi<span className="ekran-okuyucu"> (yeni sekmede açılır)</span>
+          </a>
+        </nav>
+      </div>
     </header>
   );
 }

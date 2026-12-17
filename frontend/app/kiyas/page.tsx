@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Gosterge, SeritGrup, type Olcu } from "@/components/OlcuKarti";
-import { ozetGetir } from "@/lib/api";
+import { useCallback, useEffect, useState } from "react";
+import KucukGrafik from "@/components/KucukGrafik";
+import { ozetGetir, type OzetSonucu } from "@/lib/api";
 import { farkYuzdesi, sayi } from "@/lib/bicim";
-import type { Ozet, VeriKaynagi } from "@/lib/tipler";
 
 const SENARYO_ADI: Record<string, string> = {
   varsayilan: "Varsayılan",
@@ -13,102 +12,158 @@ const SENARYO_ADI: Record<string, string> = {
   gece: "Gece",
 };
 
-export default function KiyasSayfasi() {
-  const [veri, setVeri] = useState<{ ozet: Ozet; kaynak: VeriKaynagi } | null>(null);
+type Satir = { ad: string; kisaAd: string; birim: string; basamak: number; sabit: number; ai: number; azIyi: boolean; fark?: number };
 
-  useEffect(() => {
-    ozetGetir(1).then(setVeri);
+export default function KiyasSayfasi() {
+  const [sonuc, setSonuc] = useState<OzetSonucu | null>(null);
+  const [deneniyor, setDeneniyor] = useState(false);
+
+  const getir = useCallback(async () => {
+    setDeneniyor(true);
+    setSonuc(await ozetGetir(1));
+    setDeneniyor(false);
   }, []);
 
-  if (!veri) return <p className="yukleniyor etiket">Veri bekleniyor…</p>;
-
-  const { ozet, kaynak } = veri;
-  const olculer: Olcu[] = [
-    { baslik: "Ortalama bekleme", birim: "sn", sabit: ozet.sabit.ort_bekleme_sn, ai: ozet.ai.ort_bekleme_sn, azIyi: true, farkYuzde: ozet.fark_yuzde.bekleme },
-    { baslik: "Ortalama yolculuk", birim: "sn", sabit: ozet.sabit.ort_yolculuk_sn, ai: ozet.ai.ort_yolculuk_sn, azIyi: true, farkYuzde: ozet.fark_yuzde.yolculuk },
-    { baslik: "Geçen araç", birim: "araç", sabit: ozet.sabit.gecen_arac, ai: ozet.ai.gecen_arac, azIyi: false },
-  ];
-  const bekleme = ozet.fark_yuzde.bekleme;
+  useEffect(() => {
+    let iptal = false;
+    ozetGetir(1).then((s) => {
+      if (!iptal) setSonuc(s);
+    });
+    return () => {
+      iptal = true;
+    };
+  }, []);
 
   return (
     <>
-      <div className="ekran-ust">
-        <span className="etiket">Kıyas · sabit ışık / yapay zekâ</span>
-        <div className="sag">
-          <span className="durum"><span className="etiket" style={{ letterSpacing: "inherit" }}>Senaryo</span>{SENARYO_ADI[ozet.senaryo] ?? ozet.senaryo}</span>
-          {kaynak === "ornek" ? (
-            <span className="durum ornek" role="status" title="Backend'e ulaşılamadı; simülasyonun kayıtlı bir sonucu gösteriliyor.">
-              <i aria-hidden />Örnek veri
-            </span>
-          ) : (
-            <span className="durum canli" role="status"><i aria-hidden />Canlı veri</span>
+      <p className="ust-bilgi">Simülasyon sonucu</p>
+      <h1>Sabit süreli ışık ile yapay zekâ kıyası</h1>
+      <p className="giris">
+        Aynı kavşak, aynı trafik. Bir koşuda ışıklar sabit programla, diğerinde her 10 saniyede bir karar veren
+        yapay zekâ ajanıyla yönetildi.
+      </p>
+
+      {!sonuc ? <Yukleniyor /> : <Sonuc sonuc={sonuc} deneniyor={deneniyor} tekrarDene={getir} />}
+
+      <section className="yontem" aria-labelledby="yontem-baslik">
+        <h2 id="yontem-baslik">Nasıl ölçüldü?</h2>
+        <ul>
+          <li>
+            Kavşak <a href="https://eclipse.dev/sumo/">SUMO</a> trafik simülatöründe kuruldu: iki yönlü, iki şeritli ana
+            bulvar ve tek şeritli iki yan yol.
+          </li>
+          <li>Simülasyon 1 saat (3600 sn) sürdü. Varsayılan senaryoda saatte yaklaşık 2240 araç kavşağa geliyor.</li>
+          <li>
+            Yapay zekâ bir DQN ajanı. Her 10 saniyede hangi yönün yeşil yanacağını seçiyor; yeşil en az 10 sn, sarı 3 sn.
+          </li>
+          <li>İki koşu aynı rastgelelik tohumuyla çalıştı, yani kavşağa aynı araçlar aynı anda geldi.</li>
+          <li>Süreler, SUMO&apos;nun her araç için tuttuğu yolculuk kaydından (tripinfo) hesaplandı.</li>
+        </ul>
+      </section>
+    </>
+  );
+}
+
+function Sonuc({ sonuc, deneniyor, tekrarDene }: { sonuc: OzetSonucu; deneniyor: boolean; tekrarDene: () => void }) {
+  const { ozet, kaynak, neden } = sonuc;
+  const satirlar: Satir[] = [
+    { ad: "Araç başı ortalama bekleme", kisaAd: "Ortalama bekleme", birim: "sn", basamak: 1, sabit: ozet.sabit.ort_bekleme_sn, ai: ozet.ai.ort_bekleme_sn, azIyi: true, fark: ozet.fark_yuzde.bekleme },
+    { ad: "Ortalama yolculuk süresi", kisaAd: "Ortalama yolculuk", birim: "sn", basamak: 1, sabit: ozet.sabit.ort_yolculuk_sn, ai: ozet.ai.ort_yolculuk_sn, azIyi: true, fark: ozet.fark_yuzde.yolculuk },
+    { ad: "Kavşaktan geçen araç", kisaAd: "Geçen araç", birim: "araç", basamak: 0, sabit: ozet.sabit.gecen_arac, ai: ozet.ai.gecen_arac, azIyi: false },
+  ];
+
+  return (
+    <>
+      <dl className="kunye">
+        <div><dt>Kavşak</dt><dd>{ozet.ad}</dd></div>
+        <div><dt>Senaryo</dt><dd>{SENARYO_ADI[ozet.senaryo] ?? ozet.senaryo}</dd></div>
+        <div><dt>Veri</dt><dd>{kaynak === "api" ? "Backend API" : "Kayıtlı sonuç"}</dd></div>
+      </dl>
+
+      {kaynak === "ornek" && (
+        <div className="not" role="status">
+          <p>
+            {neden === "adres-yok" ? "Panel henüz backend'e bağlı değil." : "Backend'e şu an ulaşılamıyor."} Gösterilen
+            sayılar simülasyonun kayıtlı sonucu.
+          </p>
+          {neden === "ulasilamadi" && (
+            <button type="button" className="ikincil-buton" onClick={tekrarDene} disabled={deneniyor}>
+              {deneniyor ? "Deneniyor…" : "Tekrar dene"}
+            </button>
           )}
         </div>
+      )}
+
+      <div className="tablo-sarmal">
+        <table className="sonuc">
+          <caption>Sonuç</caption>
+          <thead>
+            <tr>
+              <th scope="col">Ölçü</th>
+              <th scope="col"><span className="uzun">Sabit süreli ışık</span><span className="kisa">Sabit</span></th>
+              <th scope="col">Yapay zekâ</th>
+              <th scope="col">Fark</th>
+            </tr>
+          </thead>
+          <tbody>
+            {satirlar.map((s) => (
+              <tr key={s.ad}>
+                <th scope="row"><span className="uzun">{s.ad}</span><span className="kisa">{s.kisaAd}</span></th>
+                <td>{sayi(s.sabit, s.basamak)} {s.birim}</td>
+                <td className="ai">{sayi(s.ai, s.basamak)} {s.birim}</td>
+                <td><Fark satir={s} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+      <p className="dipnot">Bekleme: aracın kırmızıda ya da kuyrukta durduğu süre. Yolculuk: araç ağa girdiğinden çıkana kadar geçen süre.</p>
 
-      <header className="manset">
-        <h1>
-          Kırmızıda bekleme <span>%{sayi(Math.abs(bekleme))}</span> {bekleme < 0 ? "kısaldı." : "uzadı."}
-        </h1>
-        <p>
-          {ozet.ad}. Aynı trafikte ışığa sabit süre yerine yapay zekâ karar verince araçlar ortalama{" "}
-          <b>{sayi(ozet.sabit.ort_bekleme_sn)} yerine {sayi(ozet.ai.ort_bekleme_sn)} saniye</b> bekledi.
-          {kaynak === "ornek" && " Backend'e ulaşılamadığı için simülasyonun kayıtlı sonucu gösteriliyor."}
-        </p>
-      </header>
-
-      <div className="gostergeler">
-        {olculer.map((o) => (
-          <Gosterge key={o.baslik} {...o} />
-        ))}
-      </div>
-
-      <section className="bolum">
-        <div className="bolum-ust">
-          <h2 className="etiket" style={{ margin: 0 }}>Şerit karşılaştırması</h2>
-          <ul className="lejant etiket" aria-label="Renkler">
-            <li><i style={{ background: "var(--sabit)" }} />Sabit ışık</li>
-            <li><i style={{ background: "var(--amber)" }} />Yapay zekâ</li>
+      <section className="sekil" aria-labelledby="sekil-baslik">
+        <div className="sekil-ust">
+          <h2 id="sekil-baslik">Grafik</h2>
+          <ul className="lejant">
+            <li><i style={{ background: "var(--seri-sabit)" }} aria-hidden />Sabit süreli ışık</li>
+            <li><i style={{ background: "var(--seri-ai)" }} aria-hidden />Yapay zekâ</li>
           </ul>
         </div>
-        <div className="bolum-govde">
-          {olculer.map((o) => (
-            <SeritGrup key={o.baslik} {...o} />
+        <div className="paneller">
+          {satirlar.map((s) => (
+            <KucukGrafik
+              key={s.ad}
+              baslik={s.kisaAd}
+              birim={s.birim}
+              seriler={[
+                { ad: "Sabit süreli ışık", kisa: "Sabit", deger: s.sabit, metin: sayi(s.sabit, s.basamak), renk: "var(--seri-sabit)" },
+                { ad: "Yapay zekâ", kisa: "Yapay zekâ", deger: s.ai, metin: sayi(s.ai, s.basamak), renk: "var(--seri-ai)" },
+              ]}
+            />
           ))}
         </div>
       </section>
-
-      <section className="bolum">
-        <div className="bolum-ust">
-          <h2 className="etiket" style={{ margin: 0 }}>Veri</h2>
-        </div>
-        <div style={{ overflowX: "auto" }}>
-          <table className="veri-tablo">
-            <thead>
-              <tr>
-                <th>Ölçü</th>
-                <th className="sayi-hucre">Sabit ışık</th>
-                <th className="sayi-hucre">Yapay zekâ</th>
-                <th className="sayi-hucre">Fark</th>
-              </tr>
-            </thead>
-            <tbody>
-              {olculer.map((o) => {
-                const fark = o.farkYuzde ?? farkYuzdesi(o.sabit, o.ai);
-                const b = o.birim === "araç" ? 0 : 1;
-                return (
-                  <tr key={o.baslik}>
-                    <td>{o.baslik}</td>
-                    <td className="sayi-hucre">{sayi(o.sabit, b)} {o.birim}</td>
-                    <td className="sayi-hucre">{sayi(o.ai, b)} {o.birim}</td>
-                    <td className="sayi-hucre">{fark > 0 ? "+" : "−"}%{sayi(Math.abs(fark))}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </>
+  );
+}
+
+function Fark({ satir }: { satir: Satir }) {
+  const yuzde = satir.fark ?? farkYuzdesi(satir.sabit, satir.ai);
+  const iyi = satir.azIyi ? yuzde < 0 : yuzde > 0;
+  const sinif = yuzde === 0 ? undefined : iyi ? "fark-iyi" : "fark-kotu";
+  if (!satir.azIyi) {
+    const adet = satir.ai - satir.sabit;
+    return <span className={sinif}>{adet >= 0 ? "+" : "−"}{sayi(Math.abs(adet), 0)} {satir.birim} (%{sayi(Math.abs(yuzde))})</span>;
+  }
+  return <span className={sinif}>%{sayi(Math.abs(yuzde))} {yuzde <= 0 ? "daha az" : "daha fazla"}</span>;
+}
+
+function Yukleniyor() {
+  return (
+    <div role="status" aria-live="polite" style={{ marginBottom: 48 }}>
+      <span style={{ position: "absolute", left: -9999 }}>Sonuçlar yükleniyor</span>
+      <div className="iskelet" style={{ height: 18, width: "40%", marginBottom: 28 }} />
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="iskelet" style={{ height: 22, margin: "14px 0" }} />
+      ))}
+    </div>
   );
 }
