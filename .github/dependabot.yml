@@ -16,13 +16,16 @@ updates:
       interval: "weekly"
     labels: ["dependencies", "backend"]
 
-  # Frontend (Next.js) paketleri. Atacan frontend/package.json'u ekleyince
-  # asagidaki 5 satirin basindaki # isaretini kaldirin (dosya yokken Dependabot hata verir).
-  # - package-ecosystem: "npm"
-  #   directory: "/frontend"
-  #   schedule:
-  #     interval: "weekly"
-  #   labels: ["dependencies", "frontend"]
+  # Frontend (Next.js) paketleri
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "frontend"]
+    # Next/React ailesi birlikte guncellensin; ayri ayri PR yagmuru olmasin.
+    groups:
+      next-react:
+        patterns: ["next", "react", "react-dom", "eslint-config-next", "@types/react*"]
 
   # GitHub Actions surumleri (CI kurulunca)
   - package-ecosystem: "github-actions"

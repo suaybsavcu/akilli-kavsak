@@ -52,6 +52,4 @@ jobs:
       # Bilinen bir acigi olan paket varsa adim kirmizi olur.
       - run: pip-audit -r requirements.txt -r requirements-dev.txt
 
-  # Frontend gelince (Atacan, frontend/package.json) buraya npm audit isi eklenecek:
-  #   - run: npm ci && npm audit --audit-level=high
-  #     working-directory: frontend
+  # Frontend bagimlilik taramasi: .github/workflows/frontend.yml
