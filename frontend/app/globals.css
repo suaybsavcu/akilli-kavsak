@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Renkler rolleriyle tanımlı; koyu tema kendi değerlerini alır. */
+:root {
+  color-scheme: light;
+  --zemin: #f6f6f4;
+  --yuzey: #ffffff;
+  --yazi: #191919;
+  --yazi-ikincil: #666666;
+  --cizgi: #e3e3e0;
+
+  /* Grafik serileri: her zaman aynı sırada, aynı renk */
+  --seri-sabit: #f47230;
+  --seri-ai: #257de0;
+
+  /* Durum: renk tek başına anlam taşımaz, yanında ok ve yazı var */
+  --iyi-zemin: #e3f4e6;
+  --iyi-yazi: #006c10;
+  --kotu-zemin: #fde8e8;
+  --kotu-yazi: #a3242a;
+  --uyari-zemin: #fff6dc;
+  --uyari-cizgi: #f2c94c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --zemin: #111111;
+    --yuzey: #191919;
+    --yazi: #efefef;
+    --yazi-ikincil: #9c9c9c;
+    --cizgi: #2e2e2e;
+
+    --seri-sabit: #e76624;
+    --seri-ai: #338ced;
+
+    --iyi-zemin: #10301a;
+    --iyi-yazi: #5fd37a;
+    --kotu-zemin: #3a1414;
+    --kotu-yazi: #ff8a8a;
+    --uyari-zemin: #33280a;
+    --uyari-cizgi: #8a6d12;
+  }
+}
+
+body {
+  background: var(--zemin);
+  color: var(--yazi);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
