@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const SAYFALAR = [
   { yol: "/kiyas", ad: "Kıyas" },
   { yol: "/canli", ad: "Canlı kavşak" },
+  { yol: "/senaryo", ad: "Senaryo" },
 ];
 
 export default function UstBar() {

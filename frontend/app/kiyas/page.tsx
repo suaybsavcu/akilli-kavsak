@@ -2,15 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import KucukGrafik from "@/components/KucukGrafik";
-import { ozetGetir, type OzetSonucu } from "@/lib/api";
+import { calismaOzetiGetir, ozetGetir, type OzetSonucu } from "@/lib/api";
+import { SENARYO_ADI } from "@/lib/senaryolar";
 import { farkYuzdesi, sayi } from "@/lib/bicim";
 
-const SENARYO_ADI: Record<string, string> = {
-  varsayilan: "Varsayılan",
-  sabah_pik: "Sabah pik",
-  aksam_pik: "Akşam pik",
-  gece: "Gece",
-};
 
 type Satir = { ad: string; kisaAd: string; birim: string; basamak: number; sabit: number; ai: number; azIyi: boolean; fark?: number };
 
@@ -26,7 +21,9 @@ export default function KiyasSayfasi() {
 
   useEffect(() => {
     let iptal = false;
-    ozetGetir(1).then((s) => {
+    // Senaryo sayfasından gelindiyse adreste ?calisma=<run_id> olur: o çalışmanın sonucu gösterilir.
+    const calisma = new URLSearchParams(window.location.search).get("calisma");
+    (calisma ? calismaOzetiGetir(1, calisma) : ozetGetir(1)).then((s) => {
       if (!iptal) setSonuc(s);
     });
     return () => {
@@ -65,7 +62,7 @@ export default function KiyasSayfasi() {
 }
 
 function Sonuc({ sonuc, deneniyor, tekrarDene }: { sonuc: OzetSonucu; deneniyor: boolean; tekrarDene: () => void }) {
-  const { ozet, kaynak, neden } = sonuc;
+  const { ozet, kaynak, neden, calisma } = sonuc;
   const satirlar: Satir[] = [
     { ad: "Araç başı ortalama bekleme", kisaAd: "Ortalama bekleme", birim: "sn", basamak: 1, sabit: ozet.sabit.ort_bekleme_sn, ai: ozet.ai.ort_bekleme_sn, azIyi: true, fark: ozet.fark_yuzde.bekleme },
     { ad: "Ortalama yolculuk süresi", kisaAd: "Ortalama yolculuk", birim: "sn", basamak: 1, sabit: ozet.sabit.ort_yolculuk_sn, ai: ozet.ai.ort_yolculuk_sn, azIyi: true, fark: ozet.fark_yuzde.yolculuk },
@@ -77,8 +74,23 @@ function Sonuc({ sonuc, deneniyor, tekrarDene }: { sonuc: OzetSonucu; deneniyor:
       <dl className="kunye">
         <div><dt>Kavşak</dt><dd>{ozet.ad}</dd></div>
         <div><dt>Senaryo</dt><dd>{SENARYO_ADI[ozet.senaryo] ?? ozet.senaryo}</dd></div>
-        <div><dt>Veri</dt><dd>{kaynak === "api" ? "Backend API" : "Kayıtlı sonuç"}</dd></div>
+        <div><dt>Veri</dt><dd>{calisma ? `Senaryo çalışması ${calisma.slice(0, 8)}` : kaynak === "api" ? "Backend API" : "Kayıtlı sonuç"}</dd></div>
       </dl>
+
+      {kaynak === "deneme" && (
+        <div className="not" role="status">
+          <p>
+            Bu çalışma backend&apos;in deneme modunda yapıldı: simülasyon servisi henüz bağlı olmadığı için sayılar
+            gerçek bir simülasyondan gelmiyor.
+          </p>
+        </div>
+      )}
+
+      {neden === "calisma-yok" && kaynak !== "ornek" && (
+        <div className="not" role="status">
+          <p>İstenen senaryo çalışması bulunamadı ya da henüz bitmedi. Kavşağın kayıtlı sonucu gösteriliyor.</p>
+        </div>
+      )}
 
       {kaynak === "ornek" && (
         <div className="not" role="status">

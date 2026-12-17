@@ -40,13 +40,15 @@ npm run build
 | `/` | Doğrudan `/kiyas`'a yönlenir | Hazır |
 | `/kiyas` | Sabit ışık vs AI: bekleme, yolculuk süresi, geçen araç | Hazır (`GET /api/kavsaklar/1/ozet`) |
 | `/canli` | Canlı kavşak: kuşbakışı çizim, aktif faz, şerit kuyrukları, fail-safe bandı | Hazır (`WS /api/ws/kavsaklar/1`) |
-| `/senaryo` | Senaryo seç ve başlat | Sprint 3 |
+| `/senaryo` | Senaryo seç, API anahtarıyla başlat, durumu izle; bitince `/kiyas?calisma=<run_id>` açılır | Hazır (`POST /api/simulasyonlar`, `GET /api/simulasyonlar/{run_id}`) |
+
+Senaryo sayfası simülasyon başlatmak için API anahtarı ister. Anahtar panelin koduna ya da `.env.local`'e **yazılmaz** (`NEXT_PUBLIC_` değişkenleri tarayıcıya açık gider); kullanıcı formda girer, yalnızca o istekte `X-API-Key` başlığında gönderilir ve saklanmaz. Backend'in `FRONTEND_ORIGIN` ayarında panelin adresi olmalı (CORS).
 
 ## Klasörler
 
 - `app/`: sayfalar (klasör adı = adres)
 - `components/`: tekrar kullanılan parçalar (`UstBar`, `KucukGrafik`, `KavsakCizimi`)
-- `lib/`: API çağrıları (`api.ts`), veri tipleri (`tipler.ts`), örnek veri (`ornekVeri.ts`), sayı biçimi (`bicim.ts`), canlı mesaj tipleri ve örnek akış (`canli.ts`), WebSocket bağlantısı (`useCanliKavsak.ts`)
+- `lib/`: API çağrıları (`api.ts`), veri tipleri (`tipler.ts`), örnek veri (`ornekVeri.ts`), sayı biçimi (`bicim.ts`), canlı mesaj tipleri ve örnek akış (`canli.ts`), WebSocket bağlantısı (`useCanliKavsak.ts`), senaryo listesi (`senaryolar.ts`), simülasyon başlatma ve durum (`simulasyon.ts`)
 
 ## Görünüm
 
