@@ -27,7 +27,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer>
           <div className="sarmal">
             <span>Happy Hacking Space topluluk projesi</span>
-            <a href="https://github.com/suaybsavcu/akilli-kavsak">Kaynak kod</a>
+            <span className="alt-baglantilar">
+              <a href="https://suaybsavcu.github.io/akilli-kavsak/" target="_blank" rel="noopener noreferrer">Proje sitesi</a>
+              <a href="https://github.com/suaybsavcu/akilli-kavsak">Kaynak kod</a>
+            </span>
           </div>
         </footer>
       </body>

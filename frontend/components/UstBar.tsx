@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const SAYFALAR = [{ yol: "/kiyas", ad: "Kıyas" }];
+const SAYFALAR = [
+  { yol: "/kiyas", ad: "Kıyas" },
+  { yol: "/canli", ad: "Canlı kavşak" },
+];
 
 export default function UstBar() {
   const yol = usePathname();
@@ -20,7 +23,7 @@ export default function UstBar() {
               {s.ad}
             </Link>
           ))}
-          <a href="https://suaybsavcu.github.io/akilli-kavsak/" target="_blank" rel="noopener noreferrer">
+          <a className="genis-ekran" href="https://suaybsavcu.github.io/akilli-kavsak/" target="_blank" rel="noopener noreferrer">
             Proje sitesi<span className="ekran-okuyucu"> (yeni sekmede açılır)</span>
           </a>
         </nav>

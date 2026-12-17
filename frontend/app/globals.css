@@ -37,6 +37,8 @@ a:hover { text-decoration-thickness: 2px; }
 .logo-isik i:first-child { background: #D7263D; }
 .logo-isik i:last-child { background: #1B9E5A; }
 .ust nav { display: flex; gap: 24px; margin-left: auto; font-size: 15px; }
+.logo, .ust nav a { white-space: nowrap; }
+.alt-baglantilar { display: flex; gap: 20px; }
 .ust nav a { color: var(--gri); text-decoration: none; padding: 19px 0 15px; border-bottom: 3px solid transparent; }
 .ust nav a:hover { color: var(--yazi); }
 .ust nav a[aria-current="page"] { color: var(--yazi); font-weight: 600; border-bottom-color: var(--serit); }
@@ -106,10 +108,34 @@ h2 { font-size: 22px; line-height: 1.25; font-weight: 800; letter-spacing: -.01e
 
 .iskelet { background: var(--beton); border-radius: 3px; }
 
+/* canlı kavşak */
+.yedek-bandi { margin: -40px calc(50% - 50vw) 32px; padding: 14px max(24px, calc(50vw - 456px)); background: #B4232F; color: #fff; font-size: 16px; }
+.canli-duzen { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 40px; align-items: start; margin-bottom: 48px; }
+.canli-cizim { margin: 0; }
+.kavsak-cizimi { display: block; width: 100%; height: auto; border-radius: 6px; }
+.kavsak-ad { font: 600 13px "Overpass", sans-serif; fill: #5F666C; }
+.kavsak-fazla { font: 700 12px "Overpass", sans-serif; fill: #fff; }
+.canli-cizim figcaption { margin-top: 10px; font-size: 14px; color: var(--gri); }
+.durum-listesi { margin: 0 0 28px; }
+.durum-listesi div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--cizgi); }
+.durum-listesi dt { color: var(--gri); }
+.durum-listesi dd { margin: 0; font-weight: 700; text-align: right; }
+.kontrol-yedek { color: var(--kirmizi); }
+.soluk { color: var(--gri); font-weight: 400; }
+.serit-tablosu caption { font-size: 18px; }
+
 footer { border-top: 1px solid var(--cizgi); background: var(--beton); font-size: 14px; color: var(--gri); }
 footer .sarmal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 20px; padding-bottom: 20px; }
 
+@media (max-width: 860px) {
+  .canli-duzen { grid-template-columns: 1fr; gap: 28px; }
+}
 @media (max-width: 720px) {
+  .ust nav .genis-ekran { display: none; }
+  .ust .sarmal { gap: 12px; }
+  .ust nav { gap: 16px; font-size: 14px; }
+  .logo { font-size: 16px; }
+  .yedek-bandi { margin-top: -28px; padding: 12px 16px; }
   body { font-size: 16px; }
   .sarmal { padding: 0 16px; }
   .ust .sarmal { gap: 16px; }
