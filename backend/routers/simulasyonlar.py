@@ -171,7 +171,10 @@ def _disa_ac(kayit: dict) -> SimulasyonDurumu:
 
 # ---------------------------------------------------------------- ayarlar ve uclar
 
-depo = SimulasyonDeposu(max_eszamanli=_ortam_sayisi("MAX_ESZAMANLI_SIMULASYON", 2))
+# Varsayilan 1: ai/src/servis.py calisirken os.chdir ile TUM programin calisma klasorunu
+# degistiriyor. Iki simulasyon ayni anda calisirsa birbirinin klasorunu bozabilir.
+# servis.py tam yol kullanacak sekilde duzeltilince 2'ye cikarilabilir.
+depo = SimulasyonDeposu(max_eszamanli=_ortam_sayisi("MAX_ESZAMANLI_SIMULASYON", 1))
 ip_siniri = IstekSiniri("ip", limit=_ortam_sayisi("IP_SINIRI_DAKIKA", 60))
 anahtar_siniri = IstekSiniri("anahtar_baslatma", limit=_ortam_sayisi("BASLATMA_SINIRI_DAKIKA", 5))
 

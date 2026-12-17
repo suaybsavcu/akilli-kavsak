@@ -1,0 +1,57 @@
+# Backend CI: her PR'da ve main'e her giriste testleri ve bagimlilik taramasini calistirir.
+# Biri kirmizi olursa PR'da gorunur. "Kirmiziyken merge edilemesin" kurali repo ayarlarindan
+# (Settings -> Rules) eklenir: bu iki isin adlari orada "required status check" olarak secilir.
+name: backend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# En az yetki ilkesi: bu is akisi repoyu yalnizca OKUYABILIR. Bir adim ele gecirilse bile
+# koda yazamaz, release olusturamaz, issue acamaz.
+permissions:
+  contents: read
+
+# Ayni PR'a ust uste push gelirse eski calismayi iptal et (bosuna kuyruk olmasin).
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  testler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false  # GitHub token'i diskte birakma
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  bagimlilik-taramasi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      # Bilinen bir acigi olan paket varsa adim kirmizi olur.
+      - run: pip-audit -r requirements.txt -r requirements-dev.txt
+
+  # Frontend gelince (Atacan, frontend/package.json) buraya npm audit isi eklenecek:
+  #   - run: npm ci && npm audit --audit-level=high
+  #     working-directory: frontend
