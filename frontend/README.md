@@ -24,7 +24,7 @@ Backend'e bağlanmak için `frontend/.env.local` dosyası oluştur (repoya girme
 NEXT_PUBLIC_API_URL=http://localhost:8000/api
 ```
 
-Bu dosya yoksa ya da backend kapalıysa panel yine açılır: örnek veriyi (`lib/ornekVeri.ts`) gösterir ve sayfanın üstünde "Örnek veri" uyarısı çıkar.
+Bu dosya yoksa ya da backend kapalıysa panel yine açılır: kıyas sayfası kayıtlı sonucu (`lib/ornekVeri.ts`), canlı kavşak sayfası örnek bir akışı (`lib/canli.ts`) gösterir ve bunu sarı bir notla söyler. Canlı sayfa bağlantı koparsa 5 sn'de bir yeniden dener.
 
 Kontroller:
 
@@ -37,16 +37,16 @@ npm run build
 
 | Adres | Sayfa | Durum |
 |---|---|---|
-| `/` | Ana sayfa, sayfalara bağlantılar | Hazır |
+| `/` | Doğrudan `/kiyas`'a yönlenir | Hazır |
 | `/kiyas` | Sabit ışık vs AI: bekleme, yolculuk süresi, geçen araç | Hazır (`GET /api/kavsaklar/1/ozet`) |
-| `/canli` | Canlı kavşak (WebSocket) | Sprint 2 |
+| `/canli` | Canlı kavşak: kuşbakışı çizim, aktif faz, şerit kuyrukları, fail-safe bandı | Hazır (`WS /api/ws/kavsaklar/1`) |
 | `/senaryo` | Senaryo seç ve başlat | Sprint 3 |
 
 ## Klasörler
 
 - `app/`: sayfalar (klasör adı = adres)
-- `components/`: tekrar kullanılan parçalar (`UstBar`, `KucukGrafik`)
-- `lib/`: API çağrıları (`api.ts`), veri tipleri (`tipler.ts`), örnek veri (`ornekVeri.ts`), sayı biçimi (`bicim.ts`)
+- `components/`: tekrar kullanılan parçalar (`UstBar`, `KucukGrafik`, `KavsakCizimi`)
+- `lib/`: API çağrıları (`api.ts`), veri tipleri (`tipler.ts`), örnek veri (`ornekVeri.ts`), sayı biçimi (`bicim.ts`), canlı mesaj tipleri ve örnek akış (`canli.ts`), WebSocket bağlantısı (`useCanliKavsak.ts`)
 
 ## Görünüm
 
