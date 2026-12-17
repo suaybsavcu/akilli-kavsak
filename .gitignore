@@ -21,6 +21,9 @@ ai/data/birlestir.nod.xml
 # Backend loglari (denetim logu IP adresi icerir, repoya girmez)
 backend/logs/
 
+# Backend SQLite veritabani (ilk istekte kendiliginden kurulur)
+backend/veri/
+
 # Frontend
 node_modules/
 .next/
