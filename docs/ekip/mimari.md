@@ -50,6 +50,23 @@ Tüm yollar `/api` altında. JSON döner.
 
 API anahtarı istek başlığında gönderilir: `X-API-Key: ...`
 
+### Örnek: `GET /api/kavsaklar`
+
+```json
+[
+  {
+    "id": 1,
+    "ad": "Diyarbakır - prototip kavşak",
+    "ilce": "Bağlar / Kayapınar",
+    "enlem": 37.933664,
+    "boylam": 40.195836,
+    "serit_sayisi": 6
+  }
+]
+```
+
+`serit_sayisi` kavşağa giren şeritlerin toplamı. `id`, diğer uçlardaki `{id}` ile aynıdır.
+
 ### Örnek: `GET /api/kavsaklar/1/ozet`
 
 ```json

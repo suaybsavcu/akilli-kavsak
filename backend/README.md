@@ -31,16 +31,24 @@ Yazma uçları `auth.py` içindeki `api_anahtari_gerekli` dependency'si ile koru
 | `guvenlik.py` | CORS: yalnızca `FRONTEND_ORIGIN` adresine izin verir |
 | `denetim.py` | Denetim logu, `logs/denetim.log` (JSON Lines). Anahtarın kendisi asla yazılmaz |
 
+### Atacan'ın parçası
+
+| Dosya | Ne yapar |
+|---|---|
+| `routers/kavsaklar.py` | `GET /api/kavsaklar`: kayıtlı kavşak listesi (salt okunur, IP başına istek sınırı) |
+| `kavsak_db.py` | SQLite `kavsaklar` tablosu (`id, ad, ilce, enlem, boylam, serit_sayisi`). Yoksa ilk istekte kurulur ve prototip kavşak eklenir. Dosya: `KAVSAK_DB`, boşsa `backend/veri/kavsaklar.db` |
+
 Yakup'un `main.py` iskeletine bağlamak:
 
 ```python
 from fastapi import FastAPI
 from guvenlik import cors_ekle
-from routers import simulasyonlar
+from routers import kavsaklar, simulasyonlar
 
 app = FastAPI()
 cors_ekle(app)
 app.include_router(simulasyonlar.router)
+app.include_router(kavsaklar.router)
 ```
 
 ## Testler
