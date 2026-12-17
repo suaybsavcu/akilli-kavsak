@@ -79,7 +79,7 @@ python src/compare.py       # 3) sabit ışıkla kıyasla + grafik
 
 Komutlar `ai/` klasörünün içinden çalıştırılır. Trafik yoğunluğunu değiştirmek için `ai/src/sade_kavsak.py` dosyasının başındaki `TALEP` sözlüğünü düzenle. Eğitim ve kıyas ayarları `ai/src/ayarlar.py` dosyasında.
 
-Backend ve frontend kurulumu kendi klasörlerindeki README dosyalarında.
+Backend ve frontend kurulumu kendi klasörlerindeki README dosyalarında. İkisini birlikte Docker ile çalıştırmak için: `cp backend/.env.example backend/.env` → değerleri doldur → `docker compose up --build` (ayrıntı: [backend/README.md](backend/README.md#çalıştırma)).
 
 ---
 

@@ -1,0 +1,19 @@
+# Imaja girmeyecekler. En onemlisi: gizli degerler.
+.env
+.env.*
+!.env.example
+
+# Yerel calisma artiklari
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+veri/
+
+# Imajda gereksiz
+tests/
+pytest.ini
+requirements-dev.txt
+Dockerfile
+.dockerignore

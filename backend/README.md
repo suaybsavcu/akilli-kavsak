@@ -60,11 +60,30 @@ pytest
 
 ## Çalıştırma
 
-*(İskelet kurulunca buraya yazılacak.)* Beklenen:
+### Docker ile (önerilen): backend + panel birlikte
+
+Repo kökünde:
+
+```bash
+cp backend/.env.example backend/.env    # API_KEYS ve FRONTEND_ORIGIN=http://localhost:3000 doldurun
+docker compose up --build
+# Backend: http://localhost:8000/docs   Panel: http://localhost:3000
+```
+
+- Portlar yalnızca bu bilgisayara açık (`127.0.0.1`).
+- `.env` imaja girmez, compose çalışırken okur.
+- Denetim logu ve SQLite, `backend-loglar` ve `backend-veri` volume'lerinde durur. Konteyner silinse de kalırlar, `docker compose down -v` ile silinirler.
+- Konteyner root olmayan bir kullanıcıyla ve salt okunur dosya sistemiyle çalışır.
+- **Simülasyon imajda sahte veriyle çalışır.** İmajda SUMO ve AI paketleri yok (`veri_kaynagi: "sahte"`). Gerçek simülasyon için aşağıdaki yerel kurulumu kullanın.
+- `main.py` (Yakup) gelene kadar backend konteyneri açılamaz, çünkü `uvicorn main:app` çalıştırılıyor.
+
+### Yerel (Docker'sız)
 
 ```bash
 cd backend
 pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --port 8000 --env-file .env
 # http://localhost:8000/docs
 ```
+
+`--env-file .env` **şart**. Olmazsa `API_KEYS` boş kalır ve korumalı her istek `401` alır.
