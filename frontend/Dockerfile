@@ -5,14 +5,14 @@
 # Taban imaj digest ile sabit; Dependabot (docker) gunceller.
 
 # ---- 1) bagimliliklar
-FROM node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS bagimliliklar
+FROM node:25-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS bagimliliklar
 WORKDIR /app
 COPY package.json package-lock.json ./
 # --ignore-scripts: paketlerin kurulum betikleri calismaz (tedarik zinciri saldirilarinin sik yolu)
 RUN npm ci --ignore-scripts
 
 # ---- 2) derleme
-FROM node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS derleme
+FROM node:25-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS derleme
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_API_URL
@@ -22,7 +22,7 @@ COPY . .
 RUN npm run build
 
 # ---- 3) calisma: yalnizca uretim bagimliliklari ve derlenmis cikti
-FROM node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS calisma
+FROM node:25-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS calisma
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1
