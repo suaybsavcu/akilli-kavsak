@@ -1,0 +1,36 @@
+# Frontend CI: her PR'da ve main'e her giriste frontend bagimliliklarini bilinen acik icin tarar.
+# npm audit yalnizca package-lock.json'u okur; paketleri KURMAZ. Boylece hem hizli olur hem de
+# paketlerin kurulum betikleri (install scripts, tedarik zinciri saldirilarinin sik kullandigi yol)
+# CI'da hic calismaz.
+name: frontend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: frontend
+
+# Actions etiketle degil commit SHA ile sabitlendi; Dependabot (github-actions) gunceller.
+jobs:
+  npm-taramasi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      # high ve critical aciklarda kirmizi olur. low/moderate raporda gorunur ama PR'i durdurmaz.
+      - run: npm audit --package-lock-only --audit-level=high
