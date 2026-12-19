@@ -11,8 +11,10 @@ from stable_baselines3 import DQN
 from ayarlar import ORTAM
 
 
-def calistir(ad, model=None):
-    env = SumoEnvironment(**ORTAM, sumo_seed=42, fixed_ts=(model is None),
+def calistir(ad, model=None, route_file=None):
+    """route_file verilmezse ayarlar.py'deki varsayilan trafik kullanilir."""
+    ayarlar = {**ORTAM, "route_file": route_file or ORTAM["route_file"]}
+    env = SumoEnvironment(**ayarlar, sumo_seed=42, fixed_ts=(model is None),
                           additional_sumo_cmd=f"--tripinfo-output results/{ad}_trip.xml")
     obs, _ = env.reset()
     bitti = False
