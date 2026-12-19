@@ -1,0 +1,39 @@
+# Gitleaks: repoya yanlislikla girmis gizli bilgi (API anahtari, token, sifre, ozel anahtar) arar.
+# Her PR'da ve main'e her giriste TUM Git gecmisini tarar: bir sir silinse bile gecmiste durur.
+#
+# Neden gitleaks-action degil de Docker imaji? gitleaks-action organizasyon repolarinda ucretli
+# lisans istiyor; repo Happy Hacking Space organizasyonuna tasinacak. Resmi imaj lisans istemez.
+# Imaj etiketle degil icerik ozetiyle (digest) sabitlendi: etiket baska bir imaja tasinabilir,
+# digest degistirilemez. Guncellemek icin: docker pull ghcr.io/gitleaks/gitleaks:latest ve yeni
+# digest'i asagiya yazin.
+#
+# Bulgu cikarsa: ANAHTARI ONCE IPTAL EDIN (yenisini uretin), sonra gecmisten temizlemeyi dusunun.
+# Gecmisten silmek tek basina yetmez; repo herkese acik oldugu icin anahtar coktan kopyalanmis olabilir.
+name: gitleaks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitleaks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gizli-bilgi-taramasi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # tum gecmis
+          persist-credentials: false
+      - name: Gitleaks (v8.30.1)
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --redact --verbose --no-banner

@@ -120,8 +120,8 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 | | ✅ Hata durumunda istemciye iç ayrıntı (dosya yolu, yığın izi) gösterilmez. |
 | | ✅ `run_id` `uuid4`'tür: başkasının çalışması tahmin edilerek görülemez. |
 | | ✅ `SECURITY.md`: açıklar gizli kanaldan bildirilir. |
-| **Açık kalan** | ❌ GitHub secret scanning ve push protection (repo ayarı, Şuayb). |
-| | ❌ Repo geçmişinin `gitleaks` ile taranması. |
+| | ✅ Repo geçmişinin tamamı `gitleaks` ile tarandı (2026-12-18, 28 commit, bulgu yok). CI her PR'da tüm geçmişi yeniden tarar. |
+| **Açık kalan** | ❌ GitHub secret scanning ve push protection (repo ayarı, Şuayb). Açık olup olmadığı yalnızca admin tarafından görülebiliyor. |
 
 ### T6. İnkâr: R
 
