@@ -33,3 +33,15 @@ updates:
     schedule:
       interval: "weekly"
     labels: ["dependencies"]
+
+  # Docker taban imajlari (Dockerfile'lardaki FROM ...@sha256 satirlari)
+  - package-ecosystem: "docker"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "backend"]
+  - package-ecosystem: "docker"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "frontend"]

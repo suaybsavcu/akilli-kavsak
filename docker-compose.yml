@@ -1,0 +1,58 @@
+# Tum sistemi ayaga kaldirir: backend (http://localhost:8000) + panel (http://localhost:3000)
+#
+#   cp backend/.env.example backend/.env     # API_KEYS ve FRONTEND_ORIGIN doldurun
+#   docker compose up --build
+#
+# Gizli degerler backend/.env'den okunur; dosya repoya ve imaja girmez.
+
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: backend/.env
+        required: true
+    # Portlar yalnizca bu bilgisayara acik (127.0.0.1). Agdaki baska cihazlar erisemez.
+    # Sunucuya kurulumda onune HTTPS yapan bir ters vekil (nginx / Caddy) konur.
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - backend-loglar:/app/logs   # denetim logu konteyner silinse de kalsin
+      - backend-veri:/app/veri     # SQLite (kavsaklar)
+    # Sertlestirme
+    read_only: true                # dosya sistemi salt okunur; yalnizca volume'ler ve /tmp yazilabilir
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]                # Linux yetkilerinin hepsi kapali
+    security_opt:
+      - no-new-privileges:true     # konteyner icinde yetki yukseltme yok
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Tarayici bu adrese istek atar; bu yuzden konteyner adi degil localhost.
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  backend-loglar:
+  backend-veri:
