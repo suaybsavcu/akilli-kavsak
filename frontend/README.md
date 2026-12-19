@@ -44,11 +44,17 @@ npm run build
 
 Senaryo sayfası simülasyon başlatmak için API anahtarı ister. Anahtar panelin koduna ya da `.env.local`'e **yazılmaz** (`NEXT_PUBLIC_` değişkenleri tarayıcıya açık gider); kullanıcı formda girer, yalnızca o istekte `X-API-Key` başlığında gönderilir ve saklanmaz. Backend'in `FRONTEND_ORIGIN` ayarında panelin adresi olmalı (CORS).
 
+## Dil (Türkçe / İngilizce)
+
+Üst bardaki **EN / TR** düğmesi dili değiştirir; seçim tarayıcıda hatırlanır (`localStorage`), ilk açılış Türkçedir. Sayılar da dile göre biçimlenir (`52,1 sn · %56,8` ↔ `52.1 s · 56.8%`).
+
+Bütün metinler `lib/metinler.ts` içinde, iki dil yan yana. Yeni bir metin eklerken ikisine de yazın: İngilizce nesne Türkçenin tipini taşıdığı için biri eksik kalırsa `npm run build` hata verir. Sayfada `const { m, dil } = useDil()` ile kullanılır (`lib/dil.ts`).
+
 ## Klasörler
 
 - `app/`: sayfalar (klasör adı = adres)
 - `components/`: tekrar kullanılan parçalar (`UstBar`, `KucukGrafik`, `KavsakCizimi`)
-- `lib/`: API çağrıları (`api.ts`), veri tipleri (`tipler.ts`), örnek veri (`ornekVeri.ts`), sayı biçimi (`bicim.ts`), canlı mesaj tipleri ve örnek akış (`canli.ts`), WebSocket bağlantısı (`useCanliKavsak.ts`), senaryo listesi (`senaryolar.ts`), simülasyon başlatma ve durum (`simulasyon.ts`)
+- `lib/`: API çağrıları (`api.ts`), veri tipleri (`tipler.ts`), örnek veri (`ornekVeri.ts`), sayı biçimi (`bicim.ts`), canlı mesaj tipleri ve örnek akış (`canli.ts`), WebSocket bağlantısı (`useCanliKavsak.ts`), senaryo listesi (`senaryolar.ts`), dil seçimi ve metinler (`dil.ts`, `metinler.ts`), simülasyon başlatma ve durum (`simulasyon.ts`)
 
 ## Görünüm
 

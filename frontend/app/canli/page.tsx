@@ -1,108 +1,91 @@
 "use client";
 
 import KavsakCizimi from "@/components/KavsakCizimi";
-import { type Faz, SIMULASYON_SURESI_SN } from "@/lib/canli";
+import { SIMULASYON_SURESI_SN } from "@/lib/canli";
 import { sayi } from "@/lib/bicim";
 import { useCanliKavsak } from "@/lib/useCanliKavsak";
-
-const SERIT_ADI: Record<string, string> = {
-  bati_0: "Batı, sağ şerit",
-  bati_1: "Batı, sol şerit",
-  dogu_0: "Doğu, sağ şerit",
-  dogu_1: "Doğu, sol şerit",
-  kuzey_0: "Kuzey",
-  guney_0: "Güney",
-};
-
-const FAZ_ADI: Record<Faz, string> = {
-  kuzey_guney_yesil: "Kuzey–Güney yeşil",
-  dogu_bati_yesil: "Doğu–Batı yeşil",
-  sari: "Sarı (geçiş)",
-  kirmizi: "Hepsi kırmızı",
-};
+import { useDil } from "@/lib/dil";
 
 const saat = (sn: number) => `${String(Math.floor(sn / 60)).padStart(2, "0")}:${String(sn % 60).padStart(2, "0")}`;
 
 export default function CanliKavsakSayfasi() {
   const { mesaj, sonYesil, durum, backendTanimli, sonrakiDeneme } = useCanliKavsak(1);
+  const { dil, m } = useDil();
+  const c = m.canli;
   const yedek = mesaj?.kaynak === "sabit_yedek";
 
   const toplamKuyruk = mesaj?.seritler.reduce((a, s) => a + s.kuyruk_arac, 0) ?? 0;
   const cizimOzeti = mesaj
-    ? `Kavşak kuşbakışı. ${FAZ_ADI[mesaj.aktif_faz]}. Kuyrukta toplam ${toplamKuyruk} araç.`
+    ? c.cizimOzeti(c.faz[mesaj.aktif_faz], toplamKuyruk)
     : "";
 
   return (
     <>
       {yedek && (
         <div className="yedek-bandi" role="alert">
-          <strong>Fail-safe devrede.</strong> Yapay zekâ devre dışı; ışıklar sabit süreli programla çalışıyor.
+          <strong>{c.yedekBaslik}</strong> {c.yedekMetin}
         </div>
       )}
 
-      <p className="ust-bilgi">Diyarbakır - prototip kavşak</p>
-      <h1>Canlı kavşak</h1>
-      <p className="giris">
-        Işıkların o anki durumu ve her giriş şeridinde bekleyen araçlar. Veri 10 saniyede bir yenilenir.
-      </p>
+      <p className="ust-bilgi">{m.ortak.kavsakAdi}</p>
+      <h1>{c.baslik}</h1>
+      <p className="giris">{c.giris}</p>
 
       {durum === "ornek" && (
         <div className="not" role="status">
           <p>
-            {backendTanimli
-              ? `Backend'e bağlanılamadı${sonrakiDeneme ? `, ${sonrakiDeneme} sn sonra yeniden denenecek` : ""}. `
-              : "Panel henüz backend'in canlı ucuna bağlı değil. "}
-            Aşağıda örnek bir akış oynuyor: sayılar gerçek simülasyon değil, 10 saniyelik adımlar 2 saniyede bir gösteriliyor.
+            {backendTanimli ? c.baglanamadi(sonrakiDeneme) : c.bagliDegil}
+            {c.ornekAkis}
           </p>
         </div>
       )}
 
       {!mesaj ? (
-        <p className="yukleniyor" role="status">Bağlanıyor…</p>
+        <p className="yukleniyor" role="status">{c.baglaniyor}</p>
       ) : (
         <div className="canli-duzen">
           <figure className="canli-cizim">
-            <KavsakCizimi mesaj={mesaj} sonYesil={sonYesil} ozet={cizimOzeti} />
-            <figcaption>Her dikdörtgen kuyrukta bekleyen bir araç. Köşelerdeki ışıklar o kolun sinyali.</figcaption>
+            <KavsakCizimi mesaj={mesaj} sonYesil={sonYesil} ozet={cizimOzeti} kollar={c.kol} />
+            <figcaption>{c.cizimAciklama}</figcaption>
           </figure>
 
           <div className="canli-yan">
             <dl className="durum-listesi">
               <div>
-                <dt>Işık</dt>
-                <dd>{FAZ_ADI[mesaj.aktif_faz]}</dd>
+                <dt>{c.isik}</dt>
+                <dd>{c.faz[mesaj.aktif_faz]}</dd>
               </div>
               <div>
-                <dt>Kontrol</dt>
-                <dd className={yedek ? "kontrol-yedek" : undefined}>{yedek ? "Sabit program (yedek)" : "Yapay zekâ"}</dd>
+                <dt>{c.kontrol}</dt>
+                <dd className={yedek ? "kontrol-yedek" : undefined}>{yedek ? c.kontrolYedek : m.ortak.yapayZeka}</dd>
               </div>
               <div>
-                <dt>Simülasyon saati</dt>
+                <dt>{c.saat}</dt>
                 <dd>
                   {saat(mesaj.zaman_sn)} <span className="soluk">/ {saat(SIMULASYON_SURESI_SN)}</span>
                 </dd>
               </div>
               <div>
-                <dt>Veri</dt>
-                <dd>{durum === "canli" ? "Canlı (backend)" : "Örnek akış"}</dd>
+                <dt>{c.veri}</dt>
+                <dd>{durum === "canli" ? c.veriCanli : c.veriOrnek}</dd>
               </div>
             </dl>
 
             <table className="sonuc serit-tablosu">
-              <caption>Giriş şeritleri</caption>
+              <caption>{c.seritler}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Şerit</th>
-                  <th scope="col">Kuyruk</th>
-                  <th scope="col">Bekleme</th>
+                  <th scope="col">{c.serit}</th>
+                  <th scope="col">{c.kuyruk}</th>
+                  <th scope="col">{c.bekleme}</th>
                 </tr>
               </thead>
               <tbody>
                 {mesaj.seritler.map((s) => (
                   <tr key={s.id}>
-                    <th scope="row">{SERIT_ADI[s.id] ?? s.id}</th>
-                    <td>{s.kuyruk_arac} araç</td>
-                    <td>{sayi(s.bekleme_sn)} sn</td>
+                    <th scope="row">{c.seritAdi[s.id] ?? s.id}</th>
+                    <td>{s.kuyruk_arac} {s.kuyruk_arac === 1 ? m.ortak.aracTekil : m.ortak.arac}</td>
+                    <td>{sayi(s.bekleme_sn, 1, dil)} {m.ortak.sn}</td>
                   </tr>
                 ))}
               </tbody>

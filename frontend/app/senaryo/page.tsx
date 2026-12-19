@@ -3,15 +3,10 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { API_URL } from "@/lib/api";
-import { SENARYO_ADI, SENARYOLAR, type Senaryo } from "@/lib/senaryolar";
+import { useDil } from "@/lib/dil";
+import type { Metinler } from "@/lib/metinler";
+import { SENARYOLAR, type Senaryo } from "@/lib/senaryolar";
 import { type BaslatmaHatasi, type CalismaDurumu, calismaGetir, simulasyonBaslat } from "@/lib/simulasyon";
-
-const ACIKLAMA: Record<Senaryo, string> = {
-  varsayilan: "Gün içi ortalama trafik.",
-  sabah_pik: "İşe gidiş saatleri.",
-  aksam_pik: "İşten dönüş saatleri.",
-  gece: "Az trafik.",
-};
 
 const SORGU_MS = 2000;
 
@@ -19,34 +14,35 @@ type Asama =
   | { ad: "secim" }
   | { ad: "gonderiliyor" }
   | { ad: "izleniyor"; runId: string; durum: CalismaDurumu; baslangic: number; kopuk: boolean }
-  | { ad: "hata"; mesaj: string; runId?: string };
+  | { ad: "hata"; mesaj: string; anahtarHatasi?: boolean };
 
-function hataMetni(h: BaslatmaHatasi): string {
+function hataMetni(h: BaslatmaHatasi, m: Metinler): string {
+  const t = m.senaryo.hata;
   switch (h.tur) {
     case "adres-yok":
-      return "Panel backend'e bağlı değil; simülasyon başlatılamaz.";
+      return t.adresYok;
     case "anahtar":
-      return "API anahtarı yanlış ya da eksik.";
+      return t.anahtar;
     case "sinir":
-      return `Çok fazla istek gönderildi. ${h.bekle} saniye sonra yeniden deneyin.`;
+      return t.sinir(h.bekle);
     case "dolu":
-      return `Şu an başka simülasyonlar çalışıyor. ${h.bekle} saniye sonra yeniden deneyin.`;
+      return t.dolu(h.bekle);
     case "gecersiz":
-      return "Backend bu senaryoyu kabul etmedi.";
+      return t.gecersiz;
     case "ulasilamadi":
-      return "Backend'e ulaşılamadı.";
+      return t.ulasilamadi;
   }
 }
 
-const DURUM_ADI: Record<CalismaDurumu, string> = {
-  bekliyor: "Sırada bekliyor",
-  calisiyor: "Çalışıyor",
-  bitti: "Bitti",
-  hata: "Hata",
-};
-
 export default function SenaryoSayfasi() {
   const router = useRouter();
+  const { m } = useDil();
+  const t = m.senaryo;
+  // Metinler effect içinde de güncel kalsın diye ref'te (dil değişince izleme baştan başlamasın).
+  const metinRef = useRef(t);
+  useEffect(() => {
+    metinRef.current = t;
+  }, [t]);
   const [senaryo, setSenaryo] = useState<Senaryo>("sabah_pik");
   const [anahtar, setAnahtar] = useState("");
   const [asama, setAsama] = useState<Asama>({ ad: "secim" });
@@ -65,7 +61,7 @@ export default function SenaryoSayfasi() {
         const c = await calismaGetir(izlenenRun);
         if (bitti) return;
         if (!c) {
-          setAsama({ ad: "hata", mesaj: "Çalışma backend'de bulunamadı (backend yeniden başlamış olabilir)." });
+          setAsama({ ad: "hata", mesaj: metinRef.current.calismaYok });
           return;
         }
         if (c.durum === "bitti") {
@@ -74,7 +70,7 @@ export default function SenaryoSayfasi() {
           return;
         }
         if (c.durum === "hata") {
-          setAsama({ ad: "hata", mesaj: c.hata || "Simülasyon hatayla bitti.", runId: izlenenRun });
+          setAsama({ ad: "hata", mesaj: c.hata || metinRef.current.calismaHata });
           return;
         }
         setAsama((a) => (a.ad === "izleniyor" ? { ...a, durum: c.durum, kopuk: false } : a));
@@ -101,7 +97,7 @@ export default function SenaryoSayfasi() {
     setAsama({ ad: "gonderiliyor" });
     const sonuc = await simulasyonBaslat(senaryo, anahtar.trim());
     if ("hata" in sonuc) {
-      setAsama({ ad: "hata", mesaj: hataMetni(sonuc.hata) });
+      setAsama({ ad: "hata", mesaj: hataMetni(sonuc.hata, m), anahtarHatasi: sonuc.hata.tur === "anahtar" });
       if (sonuc.hata.tur === "anahtar") anahtarKutusu.current?.focus();
       return;
     }
@@ -115,37 +111,34 @@ export default function SenaryoSayfasi() {
 
   return (
     <>
-      <p className="ust-bilgi">Diyarbakır - prototip kavşak</p>
-      <h1>Senaryo çalıştır</h1>
-      <p className="giris">
-        Bir trafik senaryosu seçin. Simülasyon sabit süreli ışıkla ve yapay zekâyla ayrı ayrı çalışır; bitince sonuç
-        kıyas sayfasında açılır.
-      </p>
+      <p className="ust-bilgi">{m.ortak.kavsakAdi}</p>
+      <h1>{t.baslik}</h1>
+      <p className="giris">{t.giris}</p>
 
       {!backendVar && (
         <div className="not" role="status">
-          <p>Panel henüz backend&apos;e bağlı değil. Senaryo seçebilirsiniz, ama başlatmak için backend gerekir.</p>
+          <p>{t.bagliDegil}</p>
         </div>
       )}
 
       <form className="senaryo-form" onSubmit={gonder}>
         <fieldset disabled={mesgul}>
-          <legend>Senaryo</legend>
+          <legend>{t.secim}</legend>
           <div className="senaryo-secenekleri">
             {SENARYOLAR.map((s) => (
               <label key={s} className="senaryo-secenek">
                 <input type="radio" name="senaryo" value={s} checked={senaryo === s} onChange={() => setSenaryo(s)} />
                 <span>
-                  <b>{SENARYO_ADI[s]}</b>
-                  <small>{ACIKLAMA[s]}</small>
+                  <b>{m.ortak.senaryo[s]}</b>
+                  <small>{t.aciklama[s]}</small>
                 </span>
               </label>
             ))}
           </div>
 
           <label className="alan" htmlFor="anahtar">
-            <span>API anahtarı</span>
-            <small>Simülasyon başlatmak yetki ister. Anahtar yalnızca bu istekte kullanılır, kaydedilmez.</small>
+            <span>{t.anahtar}</span>
+            <small>{t.anahtarAciklama}</small>
           </label>
           <input
             ref={anahtarKutusu}
@@ -156,12 +149,12 @@ export default function SenaryoSayfasi() {
             spellCheck={false}
             value={anahtar}
             onChange={(e) => setAnahtar(e.target.value)}
-            aria-invalid={asama.ad === "hata" && asama.mesaj.startsWith("API anahtarı") ? true : undefined}
+            aria-invalid={asama.ad === "hata" && asama.anahtarHatasi ? true : undefined}
           />
 
           <div className="form-alt">
             <button type="submit" className="ana-buton" disabled={!backendVar}>
-              {asama.ad === "gonderiliyor" ? "Başlatılıyor…" : "Simülasyonu başlat"}
+              {asama.ad === "gonderiliyor" ? t.baslatiliyor : t.baslat}
             </button>
           </div>
         </fieldset>
@@ -171,19 +164,17 @@ export default function SenaryoSayfasi() {
         {asama.ad === "izleniyor" && (
           <div className="calisma-durumu">
             <p>
-              <b>{SENARYO_ADI[senaryo]}</b>
+              <b>{m.ortak.senaryo[senaryo]}</b>
               {" · "}
-              {DURUM_ADI[asama.durum]}
+              {t.durum[asama.durum]}
               {" · "}
-              {gecen} sn
+              {gecen} {m.ortak.sn}
             </p>
             <div className="ilerleme" aria-hidden>
               <span />
             </div>
             <p className="soluk">
-              {asama.kopuk
-                ? "Backend'e şu an ulaşılamıyor; yeniden deneniyor."
-                : "Bitince kıyas sayfası kendiliğinden açılacak. Bu birkaç dakika sürebilir."}
+              {asama.kopuk ? t.kopuk : t.bekleNot}
             </p>
           </div>
         )}
@@ -192,7 +183,7 @@ export default function SenaryoSayfasi() {
           <div className="hata-notu" role="alert">
             <p>{asama.mesaj}</p>
             <button type="button" className="ikincil-buton" onClick={() => setAsama({ ad: "secim" })}>
-              Tamam
+              {m.ortak.tamam}
             </button>
           </div>
         )}
