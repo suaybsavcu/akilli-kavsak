@@ -15,5 +15,5 @@ export type Ozet = {
   fark_yuzde: { bekleme: number; yolculuk: number };
 };
 
-/** Verinin nereden geldiği: gerçek API mi, yoksa backend kapalıyken kullanılan örnek mi. */
-export type VeriKaynagi = "api" | "ornek";
+/** Verinin nereden geldiği: gerçek API, backend kapalıyken kullanılan örnek, ya da backend'in deneme (sahte) simülasyonu. */
+export type VeriKaynagi = "api" | "ornek" | "deneme";
