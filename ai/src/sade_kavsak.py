@@ -20,11 +20,33 @@ HIZ = 13.9                 # m/s (50 km/s)
 SURE = 3600                # simulasyon suresi (sn)
 
 # Saatte kac arac gelsin (giris kolu -> {cikis kolu: arac/saat})
-TALEP = {
-    "bati":  {"dogu": 600, "kuzey": 100, "guney": 100},   # ana bulvar
-    "dogu":  {"bati": 600, "kuzey": 100, "guney": 100},   # ana bulvar
-    "kuzey": {"guney": 160, "bati": 80, "dogu": 80},      # yan yol
-    "guney": {"kuzey": 160, "bati": 80, "dogu": 80},      # yan yol
+# Saatte kac arac gelsin (giris kolu -> {cikis kolu: arac/saat})
+# Varsayim: sehir merkezi DOGU tarafinda. Faz 3'te gercek sayimla degisecek.
+SENARYOLAR = {
+    "varsayilan": {   # normal gun ici
+        "bati":  {"dogu": 600, "kuzey": 100, "guney": 100},
+        "dogu":  {"bati": 600, "kuzey": 100, "guney": 100},
+        "kuzey": {"guney": 160, "bati": 80, "dogu": 80},
+        "guney": {"kuzey": 160, "bati": 80, "dogu": 80},
+    },
+    "sabah_pik": {    # ise gidis: doguya (merkeze) giden yogun
+        "bati":  {"dogu": 1000, "kuzey": 120, "guney": 120},
+        "dogu":  {"bati": 450, "kuzey": 80, "guney": 80},
+        "kuzey": {"guney": 150, "bati": 60, "dogu": 210},
+        "guney": {"kuzey": 150, "bati": 60, "dogu": 200},
+    },
+    "aksam_pik": {    # eve donus: batiya (merkezden) giden yogun
+        "bati":  {"dogu": 450, "kuzey": 80, "guney": 80},
+        "dogu":  {"bati": 1000, "kuzey": 120, "guney": 120},
+        "kuzey": {"guney": 150, "bati": 210, "dogu": 60},
+        "guney": {"kuzey": 150, "bati": 200, "dogu": 60},
+    },
+    "gece": {         # sakin
+        "bati":  {"dogu": 180, "kuzey": 25, "guney": 25},
+        "dogu":  {"bati": 180, "kuzey": 25, "guney": 25},
+        "kuzey": {"guney": 40, "bati": 20, "dogu": 20},
+        "guney": {"kuzey": 40, "bati": 20, "dogu": 20},
+    },
 }
 # ---------------------------------------------------------------------------
 
@@ -53,14 +75,22 @@ subprocess.run([sumolib.checkBinary("netconvert"),
                 "-o", "data/kavsak.net.xml", "--no-turnarounds", "true",
                 "--tls.default-type", "static"], check=True)
 
-with open("data/kavsak.rou.xml", "w", encoding="utf-8") as f:
-    f.write('<routes>\n  <vType id="araba" vClass="passenger"/>\n')
-    for giris, hedefler in TALEP.items():
-        for cikis, adet in hedefler.items():
-            f.write(f'  <flow id="{giris}_{cikis}" type="araba" begin="0" end="{SURE}" '
-                    f'from="{giris}_giris" to="{cikis}_cikis" vehsPerHour="{adet}" '
-                    f'departLane="best" departSpeed="max"/>\n')
-    f.write("</routes>\n")
+def rota_dosyasi(senaryo):
+    """varsayilan -> data/kavsak.rou.xml, digerleri -> data/<senaryo>.rou.xml"""
+    if senaryo == "varsayilan":
+        return "data/kavsak.rou.xml"
+    return f"data/{senaryo}.rou.xml"
 
-toplam = sum(sum(h.values()) for h in TALEP.values())
+
+for senaryo, talep in SENARYOLAR.items():
+    with open(rota_dosyasi(senaryo), "w", encoding="utf-8") as f:
+        f.write('<routes>\n  <vType id="araba" vClass="passenger"/>\n')
+        for giris, hedefler in talep.items():
+            for cikis, adet in hedefler.items():
+                f.write(f'  <flow id="{giris}_{cikis}" type="araba" begin="0" end="{SURE}" '
+                        f'from="{giris}_giris" to="{cikis}_cikis" vehsPerHour="{adet}" '
+                        f'departLane="best" departSpeed="max"/>\n')
+        f.write("</routes>\n")
+    toplam = sum(sum(h.values()) for h in talep.values())
+    print(f"Hazir: {rota_dosyasi(senaryo)}  ({senaryo}, toplam {toplam} arac/saat)")
 print(f"Hazir: data/kavsak.net.xml + data/kavsak.rou.xml  (toplam {toplam} arac/saat)")

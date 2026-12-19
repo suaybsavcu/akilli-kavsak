@@ -27,12 +27,12 @@ KAVSAK_AD = "Diyarbakır - prototip kavşak"
 MODEL_YOLU = "models/dqn_kavsak"
 ISIK_ID = "merkez"
 
-# mimari.md'deki senaryo adlari. Ayri trafik dosyalari gelene kadar hepsi varsayilan trafigi kullanir.
+# mimari.md'deki senaryo adlari -> trafik dosyasi (uretmek icin: python src/sade_kavsak.py)
 SENARYOLAR = {
     "varsayilan": "data/kavsak.rou.xml",
-    "sabah_pik": "data/kavsak.rou.xml",   # TODO: data/sabah_pik.rou.xml
-    "aksam_pik": "data/kavsak.rou.xml",   # TODO: data/aksam_pik.rou.xml
-    "gece": "data/kavsak.rou.xml",        # TODO: data/gece.rou.xml
+    "sabah_pik": "data/sabah_pik.rou.xml",
+    "aksam_pik": "data/aksam_pik.rou.xml",
+    "gece": "data/gece.rou.xml",
 }
 
 
@@ -71,8 +71,9 @@ def ozet_hesapla(senaryo="varsayilan", yeniden_hesapla=False):
                 return json.load(f)
 
         # Ayni trafigi once sabit isikla, sonra yapay zekayla calistir
-        _, sabit_ort, sabit_sure, sabit_n = calistir("sabit")
-        _, ajan_ort, ajan_sure, ajan_n = calistir("ajan", DQN.load(MODEL_YOLU))
+        trafik = SENARYOLAR[senaryo]
+        _, sabit_ort, sabit_sure, sabit_n = calistir(f"sabit_{senaryo}", route_file=trafik)
+        _, ajan_ort, ajan_sure, ajan_n = calistir(f"ajan_{senaryo}", DQN.load(MODEL_YOLU), route_file=trafik)
 
         ozet = {
             "kavsak_id": KAVSAK_ID,
