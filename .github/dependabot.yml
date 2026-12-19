@@ -22,10 +22,20 @@ updates:
     schedule:
       interval: "weekly"
     labels: ["dependencies", "frontend"]
-    # Next/React ailesi birlikte guncellensin; ayri ayri PR yagmuru olmasin.
+    # Birlikte guncellenmesi gerekenler tek PR'da gelsin.
     groups:
       next-react:
         patterns: ["next", "react", "react-dom", "eslint-config-next", "@types/react*"]
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+    ignore:
+      # eslint-config-next yalnizca typescript <6.1 kabul ediyor; buyuk surum npm ci'yi kiriyor.
+      # Next destekleyince bu satir kaldirilir.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Tip tanimlari calisan Node surumuyle (22, Dockerfile ve CI) ayni ana surumde kalmali.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions surumleri (CI kurulunca)
   - package-ecosystem: "github-actions"
@@ -35,13 +45,23 @@ updates:
     labels: ["dependencies"]
 
   # Docker taban imajlari (Dockerfile'lardaki FROM ...@sha256 satirlari)
+  # Yalnizca ayni surumun guvenlik/yama guncellemeleri (digest) otomatik gelir. Python ya da Node
+  # surum yukseltmesi bilincli bir karardir: CI'daki surumle birlikte, elle yapilir.
   - package-ecosystem: "docker"
     directory: "/backend"
     schedule:
       interval: "weekly"
     labels: ["dependencies", "backend"]
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: "docker"
     directory: "/frontend"
     schedule:
       interval: "weekly"
     labels: ["dependencies", "frontend"]
+    ignore:
+      # Uretimde yalnizca LTS (cift numarali) Node kullanilir; 23, 25 gibi tek numarali
+      # surumler kisa omurludur.
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]

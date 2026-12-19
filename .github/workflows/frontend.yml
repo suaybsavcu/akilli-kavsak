@@ -1,4 +1,6 @@
-# Frontend CI: her PR'da ve main'e her giriste frontend bagimliliklarini bilinen acik icin tarar.
+# Frontend CI: her PR'da ve main'e her giriste
+#   1) npm-taramasi: bagimliliklari bilinen acik icin tarar
+#   2) derleme: lint + build. Dependabot'un buyuk surum guncellemeleri paneli bozarsa burada yakalanir.
 # npm audit yalnizca package-lock.json'u okur; paketleri KURMAZ. Boylece hem hizli olur hem de
 # paketlerin kurulum betikleri (install scripts, tedarik zinciri saldirilarinin sik kullandigi yol)
 # CI'da hic calismaz.
@@ -34,3 +36,22 @@ jobs:
           node-version: "22"
       # high ve critical aciklarda kirmizi olur. low/moderate raporda gorunur ama PR'i durdurmaz.
       - run: npm audit --package-lock-only --audit-level=high
+
+  derleme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # --ignore-scripts: paketlerin kurulum betikleri CI'da calismaz (Dockerfile ile ayni).
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
