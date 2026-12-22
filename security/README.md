@@ -8,9 +8,18 @@ Trafik ışığı kritik altyapıdır. Bu klasörde:
 |---|---|
 | [`THREAT_MODEL.md`](THREAT_MODEL.md) | ✅ Tehdit modeli (STRIDE), önlemler ve öncelik sırası |
 | [`MANUEL_TEST.md`](MANUEL_TEST.md) | ✅ Elle güvenlik testi kontrol listesi (yeni uçta ve pilottan önce) |
-| `FAIL_SAFE.md` | *(yapılacak)* AI devre dışı kalınca sabit programa dönüş kuralları ve testleri |
-| `KVKK.md` | *(yapılacak)* Kamera görüntüsü işleme ve saklama kuralları |
+| [`FAIL_SAFE.md`](FAIL_SAFE.md) | ✅ Kurallar, önerilen bekçi arayüzü ve test planı. Testler bekçi kodunu bekliyor (#13) |
+| [`KVKK.md`](KVKK.md) | ✅ Kişisel veri envanteri, veri en aza indirme kuralları, saklama süreleri, pilot öncesi liste |
 
 Güvenlik açığı bildirimi: repo kökündeki [`SECURITY.md`](../SECURITY.md).
 
-Otomatik kontroller: [`.github/workflows/backend.yml`](../.github/workflows/backend.yml) her PR'da `pytest` ve `pip-audit`, [`.github/workflows/codeql.yml`](../.github/workflows/codeql.yml) ise CodeQL statik analizini çalıştırır.
+Otomatik kontroller (her PR'da):
+
+| İş akışı | Ne yapar |
+|---|---|
+| [`backend.yml`](../.github/workflows/backend.yml) | `pytest` + `pip-audit` |
+| [`frontend.yml`](../.github/workflows/frontend.yml) | `npm audit` + lint + build |
+| [`codeql.yml`](../.github/workflows/codeql.yml) | CodeQL statik analiz (ayrıca haftalık) |
+| [`gitleaks.yml`](../.github/workflows/gitleaks.yml) | Tüm Git geçmişinde gizli bilgi taraması |
+
+Dependabot ([`dependabot.yml`](../.github/dependabot.yml)): pip, npm, Actions ve Docker imajlarını haftalık günceller.
