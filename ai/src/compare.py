@@ -31,6 +31,7 @@ def calistir(ad, model=None, route_file=None):
         obs, _, term, trunc, _ = env.step(aksiyon)
         bitti = term or trunc
     env.close()
+    araclar = ET.parse(trip).getroot().findall("tripinfo")
     os.remove(trip)   # sonucu okuduk, gecici dosyaya gerek kalmadi
     bekleme = [float(a.get("waitingTime")) for a in araclar]
     sure = [float(a.get("duration")) for a in araclar]
