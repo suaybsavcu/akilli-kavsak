@@ -1,0 +1,19 @@
+{
+  "kavsak_id": 1,
+  "ad": "Diyarbakır - prototip kavşak",
+  "senaryo": "gece",
+  "sabit": {
+    "ort_bekleme_sn": 13.8,
+    "ort_yolculuk_sn": 57.0,
+    "gecen_arac": 614
+  },
+  "ai": {
+    "ort_bekleme_sn": 12.3,
+    "ort_yolculuk_sn": 55.1,
+    "gecen_arac": 612
+  },
+  "fark_yuzde": {
+    "bekleme": -10.7,
+    "yolculuk": -3.3
+  }
+}

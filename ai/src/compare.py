@@ -2,20 +2,28 @@
 Calistir:  python src\\compare.py
 Olcu: her aracin yolculuk boyunca toplam bekleme suresi (SUMO tripinfo).
 """
+import os
+import uuid
 import xml.etree.ElementTree as ET
 
 import matplotlib.pyplot as plt
 from sumo_rl import SumoEnvironment
 from stable_baselines3 import DQN
 
-from ayarlar import ORTAM
+from ayarlar import ORTAM, yol
 
 
 def calistir(ad, model=None, route_file=None):
     """route_file verilmezse ayarlar.py'deki varsayilan trafik kullanilir."""
-    ayarlar = {**ORTAM, "route_file": route_file or ORTAM["route_file"]}
+    trafik = yol(route_file) if route_file else ORTAM["route_file"]
+    ayarlar = {**ORTAM, "route_file": trafik}
+    # Her calismaya ayri dosya adi: ayni senaryo ayni anda iki kere calisirsa karismasin
+    trip = yol("results", f"{ad}_{uuid.uuid4().hex}_trip.xml")   # sonuc dosyasinin tam yolu
+    # sumo-rl bu ek komutu bosluklardan boluyor: "kurt adam" gibi bosluklu klasor adi bozulur.
+    # O yuzden SUMO'ya su anki klasore gore kisa (goreli) yolu veriyoruz.
+    trip_sumo = os.path.relpath(trip)
     env = SumoEnvironment(**ayarlar, sumo_seed=42, fixed_ts=(model is None),
-                          additional_sumo_cmd=f"--tripinfo-output results/{ad}_trip.xml")
+                          additional_sumo_cmd=f"--tripinfo-output {trip_sumo}")
     obs, _ = env.reset()
     bitti = False
     while not bitti:
@@ -23,7 +31,8 @@ def calistir(ad, model=None, route_file=None):
         obs, _, term, trunc, _ = env.step(aksiyon)
         bitti = term or trunc
     env.close()
-    araclar = ET.parse(f"results/{ad}_trip.xml").getroot().findall("tripinfo")
+    araclar = ET.parse(trip).getroot().findall("tripinfo")
+    os.remove(trip)   # sonucu okuduk, gecici dosyaya gerek kalmadi
     bekleme = [float(a.get("waitingTime")) for a in araclar]
     sure = [float(a.get("duration")) for a in araclar]
     return bekleme, sum(bekleme) / len(bekleme), sum(sure) / len(sure), len(araclar)

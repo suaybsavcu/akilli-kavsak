@@ -9,7 +9,6 @@ Dene:  cd ai && python src/servis.py
 import json
 import os
 import sys
-from contextlib import contextmanager
 
 # Bu dosya hangi klasorden cagrilirsa cagrilsin calissin diye yollar:
 SRC_DIR = os.path.dirname(os.path.abspath(__file__))      # ai/src
@@ -36,18 +35,6 @@ SENARYOLAR = {
 }
 
 
-@contextmanager
-def _ai_klasorunde():
-    """SUMO yollari (data/, models/, results/) ai/ klasorune gore yazili.
-    Fonksiyon calisirken gecici olarak oraya gec, bitince geri don."""
-    eski = os.getcwd()
-    os.chdir(AI_DIR)
-    try:
-        yield
-    finally:
-        os.chdir(eski)
-
-
 def _senaryo_kontrol(senaryo):
     if senaryo not in SENARYOLAR:
         raise ValueError(f"Bilinmeyen senaryo: {senaryo}. Gecerli olanlar: {list(SENARYOLAR)}")
@@ -64,33 +51,33 @@ def ozet_hesapla(senaryo="varsayilan", yeniden_hesapla=False):
     sonraki cagrilar oradan okur. Yeniden calistirmak icin: yeniden_hesapla=True
     """
     _senaryo_kontrol(senaryo)
-    with _ai_klasorunde():
-        dosya = f"results/ozet_{senaryo}.json"
-        if os.path.exists(dosya) and not yeniden_hesapla:
-            with open(dosya, encoding="utf-8") as f:
-                return json.load(f)
+    dosya = os.path.join(AI_DIR, "results", f"ozet_{senaryo}.json")
+    if os.path.exists(dosya) and not yeniden_hesapla:
+        with open(dosya, encoding="utf-8") as f:
+            return json.load(f)
 
-        # Ayni trafigi once sabit isikla, sonra yapay zekayla calistir
-        trafik = SENARYOLAR[senaryo]
-        _, sabit_ort, sabit_sure, sabit_n = calistir(f"sabit_{senaryo}", route_file=trafik)
-        _, ajan_ort, ajan_sure, ajan_n = calistir(f"ajan_{senaryo}", DQN.load(MODEL_YOLU), route_file=trafik)
+    # Ayni trafigi once sabit isikla, sonra yapay zekayla calistir
+    trafik = SENARYOLAR[senaryo]
+    model = DQN.load(os.path.join(AI_DIR, MODEL_YOLU))
+    _, sabit_ort, sabit_sure, sabit_n = calistir(f"sabit_{senaryo}", route_file=trafik)
+    _, ajan_ort, ajan_sure, ajan_n = calistir(f"ajan_{senaryo}", model, route_file=trafik)
 
-        ozet = {
-            "kavsak_id": KAVSAK_ID,
-            "ad": KAVSAK_AD,
-            "senaryo": senaryo,
-            "sabit": {"ort_bekleme_sn": round(sabit_ort, 1),
-                      "ort_yolculuk_sn": round(sabit_sure, 1),
-                      "gecen_arac": sabit_n},
-            "ai": {"ort_bekleme_sn": round(ajan_ort, 1),
-                   "ort_yolculuk_sn": round(ajan_sure, 1),
-                   "gecen_arac": ajan_n},
-            "fark_yuzde": {"bekleme": _yuzde_fark(sabit_ort, ajan_ort),
-                           "yolculuk": _yuzde_fark(sabit_sure, ajan_sure)},
-        }
-        with open(dosya, "w", encoding="utf-8") as f:
-            json.dump(ozet, f, ensure_ascii=False, indent=2)
-        return ozet
+    ozet = {
+        "kavsak_id": KAVSAK_ID,
+        "ad": KAVSAK_AD,
+        "senaryo": senaryo,
+        "sabit": {"ort_bekleme_sn": round(sabit_ort, 1),
+                  "ort_yolculuk_sn": round(sabit_sure, 1),
+                  "gecen_arac": sabit_n},
+        "ai": {"ort_bekleme_sn": round(ajan_ort, 1),
+               "ort_yolculuk_sn": round(ajan_sure, 1),
+               "gecen_arac": ajan_n},
+        "fark_yuzde": {"bekleme": _yuzde_fark(sabit_ort, ajan_ort),
+                       "yolculuk": _yuzde_fark(sabit_sure, ajan_sure)},
+    }
+    with open(dosya, "w", encoding="utf-8") as f:
+        json.dump(ozet, f, ensure_ascii=False, indent=2)
+    return ozet
 
 
 def _aktif_faz(sumo):
@@ -128,10 +115,8 @@ def simulasyon_akisi(senaryo="varsayilan"):
             websocket.send_json(mesaj)
     """
     _senaryo_kontrol(senaryo)
-    # Generator mesajlar arasinda duraklar; o sirada klasor degistirmemek icin tam yollar kullan
-    ayarlar = {**ORTAM,
-               "net_file": os.path.join(AI_DIR, ORTAM["net_file"]),
-               "route_file": os.path.join(AI_DIR, SENARYOLAR[senaryo])}
+    # Tum yollar tam yol: hangi klasorden cagrilirsa cagrilsin calisir, klasor degistirmez
+    ayarlar = {**ORTAM, "route_file": os.path.join(AI_DIR, SENARYOLAR[senaryo])}
     model = DQN.load(os.path.join(AI_DIR, MODEL_YOLU))
     env = SumoEnvironment(**ayarlar, sumo_seed=42)
     try:
