@@ -7,7 +7,7 @@
 # - Konteyner root olmayan `app` kullanicisiyla calisir. Kod dosyalari root'a ait ve salt okunur:
 #   uygulama ele gecirilse bile kendi kodunu degistiremez. Yalnizca logs/ ve veri/ yazilabilir.
 # - Simulasyon su an SAHTE veriyle calisir: imajda SUMO ve AI paketleri yok (bkz. backend/README.md).
-FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
