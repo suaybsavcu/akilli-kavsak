@@ -8,7 +8,7 @@ Trafik ışığı kritik altyapıdır. Bu klasörde:
 |---|---|
 | [`THREAT_MODEL.md`](THREAT_MODEL.md) | ✅ Tehdit modeli (STRIDE), önlemler ve öncelik sırası |
 | [`MANUEL_TEST.md`](MANUEL_TEST.md) | ✅ Elle güvenlik testi kontrol listesi (yeni uçta ve pilottan önce) |
-| [`FAIL_SAFE.md`](FAIL_SAFE.md) | ✅ Kurallar, önerilen bekçi arayüzü ve test planı. Testler bekçi kodunu bekliyor (#13) |
+| [`FAIL_SAFE.md`](FAIL_SAFE.md) | ✅ Kurallar, bekçi arayüzü, bilinen eksikler ve testler |
 | [`KVKK.md`](KVKK.md) | ✅ Kişisel veri envanteri, veri en aza indirme kuralları, saklama süreleri, pilot öncesi liste |
 
 Güvenlik açığı bildirimi: repo kökündeki [`SECURITY.md`](../SECURITY.md).

@@ -18,7 +18,7 @@ Bekçi basit olmalı. Az kod, makine öğrenmesi yok, yalnızca açık kurallar.
 
 ## Kurallar
 
-**Durum:** ✅ kesin (`mimari.md` ve `ai/src/ayarlar.py` ile aynı) · 🟡 öneri (Şuayb'ın onayı bekleniyor)
+**Durum:** ✅ kodda var (`ai/src/bekci.py`; K2'yi sumo-rl uygular)
 
 | # | Kural | Değer | Bekçinin tepkisi | Durum |
 |---|---|---|---|---|
@@ -26,9 +26,9 @@ Bekçi basit olmalı. Az kod, makine öğrenmesi yok, yalnızca açık kurallar.
 | K2 | **Sarı süresi:** Yeşilden kırmızıya geçişte sarı her zaman tam süre yanar. | 3 sn (`yellow_time`) | Sarı kısaltılamaz | ✅ |
 | K3 | **AI cevap süresi:** AI bu süre içinde karar vermezse ajan cevap vermiyor sayılır. | 15 sn | **Sabit programa geçilir** | ✅ |
 | K4 | **Geçerli faz:** Önerilen faz, kavşağın tanımlı fazlarından biri olmalı. Çelişkili yeşil olamaz (iki kesişen yöne aynı anda yeşil). | Kavşağın faz listesi | **Sabit programa geçilir** | ✅ |
-| K5 | **En fazla kırmızı süresi:** Hiçbir yön bu süreden uzun kırmızıda kalmaz, AI ne derse desin. Sahte sayım verisine (T3) karşı koruma sağlar. | 120 sn | Bekleyen yön zorla yeşile alınır | 🟡 |
-| K6 | **Tekrarlayan ihlal:** Kısa sürede çok sayıda kural dışı öneri gelirse ajan güvenilmez sayılır. | 5 dk içinde 3 ihlal | Sabit programa geçilir, AI'a dönüş için insan onayı gerekir | 🟡 |
-| K7 | **AI'a geri dönüş:** Sabit programa geçildikten sonra AI'a hemen dönülmez. | 5 dk boyunca sorunsuz öneri | Otomatik dönüş (K6 dışındaki durumlarda) | 🟡 |
+| K5 | **En fazla kırmızı süresi:** Hiçbir yön bu süreden uzun kırmızıda kalmaz, AI ne derse desin. Sahte sayım verisine (T3) karşı koruma sağlar. | 120 sn | Bekleyen yön zorla yeşile alınır | ✅ |
+| K6 | **Tekrarlayan ihlal:** Kısa sürede çok sayıda kural dışı öneri gelirse ajan güvenilmez sayılır. | 5 dk içinde 3 ihlal | Sabit programa geçilir, AI'a dönüş için insan onayı gerekir | ✅ |
+| K7 | **AI'a geri dönüş:** Sabit programa geçildikten sonra AI'a hemen dönülmez. | 5 dk boyunca sorunsuz öneri | Otomatik dönüş (K6 dışındaki durumlarda) | ✅ |
 | K8 | **Her geçiş kayıt altında:** Sabit programa giriş ve çıkış, nedeniyle birlikte loglanır. Panel bunu kırmızı uyarı olarak gösterir. | WebSocket'te `kaynak: "sabit_yedek"` | Log + uyarı | ✅ |
 
 ### Sabit program nedir?
@@ -41,24 +41,25 @@ Bekçi yazılımdır ve yazılımın da hatası olabilir. Sahada en alt katmanda
 
 ---
 
-## Önerilen arayüz (Şuayb'ın onayıyla kesinleşir)
+## Arayüz
 
 ```python
 # ai/src/bekci.py
-def karar_denetle(
-    onerilen_faz: str,
-    simdiki_faz: str,
-    fazda_gecen_sn: float,
-    ai_cevap_suresi_sn: float,
-) -> tuple[str, str]:
-    """(uygulanacak_faz, kaynak) döner. kaynak: "ai" ya da "sabit_yedek"."""
+bekci = Bekci()   # her simülasyon için bir tane; geçmişi hatırlar (K5-K7)
+faz, kaynak = bekci.denetle(onerilen_faz, simdiki_faz, fazda_gecen_sn, ai_cevap_sn, zaman_sn)
+bekci.insan_onayi()   # K6 kilidini açar, yalnızca bir insan çağırmalı
 ```
 
-`simulasyon_akisi()` her adımda bu fonksiyonu çağırır ve dönen `kaynak` değerini WebSocket mesajına yazar. Bugün bu değer sabit olarak `"ai"` yazılıyor.
+`kaynak`, `"ai"` ya da `"sabit_yedek"` olur. `simulasyon_akisi()` her kararı bekçiden geçirir ve `kaynak` değerini WebSocket mesajına yazar.
+
+## Bilinen eksikler
+
+- **Bekçi sürekli hata verirse kavşak donuyor.** Tek bir hatada sorun yok. Hata her adımda tekrarlanırsa bekçi sabit programa geçmek yerine o anki yeşili sürdürüyor, diğer yön hiç yeşil almıyor. Test: `test_bekci_surekli_hata_verirse_de_iki_yon_yesil_alir`.
+- `insan_onayi()` için API ucu yok. K6 kilidi şimdilik yalnızca simülasyon yeniden başlatılınca açılır.
 
 ## Test planı (issue #13)
 
-Testler `backend/tests/` altında olacak ve bekçiyi **dışarıdan** çağıracak. `ai/` koduna dokunulmayacak. CI'da her PR'da çalışacaklar.
+Testler bekçiyi **dışarıdan** çağırır ve her PR'da CI'da çalışır: `backend/tests/test_bekci.py` (kurallar) ve `backend/tests/test_fail_safe_akisi.py` (simülasyona bağlantı, K8). İkisi de SUMO istemez. T-K2'de yalnızca sumo-rl'ye verilen sarı süresi denetlenir.
 
 | Test | Girdi | Beklenen |
 |---|---|---|
