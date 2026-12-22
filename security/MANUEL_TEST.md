@@ -89,6 +89,7 @@ Aşağıdaki örneklerde `A` geçerli API anahtarını, `U` ise `http://localhos
 | 6.3 | Yanlış anahtar denemelerindeki anahtar loga yazılmış mı? | Yazılmamalı |
 | 6.4 | Satır sonu içeren bir yol ile istek (`/api/simulasyonlar/x%0A{...}`) | Sahte bir log satırı oluşmamalı |
 | 6.5 | 4.1'deki saldırıda kaç tane "sınır aşıldı" satırı yazıldı? | Pencere başına 1 |
+| 6.6 | `DENETIM_SAKLAMA_GUN` gününden eski `denetim.log.YYYY-AA-GG` dosyaları | Günün ilk kaydından sonra silinmiş olmalı |
 
 ## 7. Taşıma ve dağıtım (Docker / sunucu aşamasında)
 
