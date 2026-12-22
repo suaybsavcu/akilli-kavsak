@@ -3,6 +3,7 @@ Calistir:  python src\\compare.py
 Olcu: her aracin yolculuk boyunca toplam bekleme suresi (SUMO tripinfo).
 """
 import os
+import uuid
 import xml.etree.ElementTree as ET
 
 import matplotlib.pyplot as plt
@@ -16,7 +17,8 @@ def calistir(ad, model=None, route_file=None):
     """route_file verilmezse ayarlar.py'deki varsayilan trafik kullanilir."""
     trafik = yol(route_file) if route_file else ORTAM["route_file"]
     ayarlar = {**ORTAM, "route_file": trafik}
-    trip = yol("results", f"{ad}_trip.xml")   # sonuc dosyasinin tam yolu
+    # Her calismaya ayri dosya adi: ayni senaryo ayni anda iki kere calisirsa karismasin
+    trip = yol("results", f"{ad}_{uuid.uuid4().hex}_trip.xml")   # sonuc dosyasinin tam yolu
     # sumo-rl bu ek komutu bosluklardan boluyor: "kurt adam" gibi bosluklu klasor adi bozulur.
     # O yuzden SUMO'ya su anki klasore gore kisa (goreli) yolu veriyoruz.
     trip_sumo = os.path.relpath(trip)
@@ -29,7 +31,7 @@ def calistir(ad, model=None, route_file=None):
         obs, _, term, trunc, _ = env.step(aksiyon)
         bitti = term or trunc
     env.close()
-    araclar = ET.parse(trip).getroot().findall("tripinfo")
+    os.remove(trip)   # sonucu okuduk, gecici dosyaya gerek kalmadi
     bekleme = [float(a.get("waitingTime")) for a in araclar]
     sure = [float(a.get("duration")) for a in araclar]
     return bekleme, sum(bekleme) / len(bekleme), sum(sure) / len(sure), len(araclar)
