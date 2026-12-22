@@ -7,21 +7,18 @@ updates:
     directory: "/ai"
     schedule:
       interval: "weekly"
-    labels: ["dependencies", "ai"]
 
   # Backend'in Python paketleri
   - package-ecosystem: "pip"
     directory: "/backend"
     schedule:
       interval: "weekly"
-    labels: ["dependencies", "backend"]
 
   # Frontend (Next.js) paketleri
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
       interval: "weekly"
-    labels: ["dependencies", "frontend"]
     # Birlikte guncellenmesi gerekenler tek PR'da gelsin.
     groups:
       next-react:
@@ -42,7 +39,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    labels: ["dependencies"]
 
   # Docker taban imajlari (Dockerfile'lardaki FROM ...@sha256 satirlari)
   # Yalnizca ayni surumun guvenlik/yama guncellemeleri (digest) otomatik gelir. Python ya da Node
@@ -51,7 +47,6 @@ updates:
     directory: "/backend"
     schedule:
       interval: "weekly"
-    labels: ["dependencies", "backend"]
     ignore:
       - dependency-name: "python"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
@@ -59,7 +54,6 @@ updates:
     directory: "/frontend"
     schedule:
       interval: "weekly"
-    labels: ["dependencies", "frontend"]
     ignore:
       # Uretimde yalnizca LTS (cift numarali) Node kullanilir; 23, 25 gibi tek numarali
       # surumler kisa omurludur.
