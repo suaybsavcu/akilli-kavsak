@@ -57,7 +57,7 @@ Aşağıdaki örneklerde `A` geçerli API anahtarını, `U` ise `http://localhos
 | 3.4 | Fazladan alan: `{"senaryo":"gece","admin":true}` | `422` |
 | 3.5 | Bozuk JSON: `{"senaryo":` | `422` |
 | 3.6 | Yanlış Content-Type (`text/plain`, form) | `422` |
-| 3.7 | Çok büyük gövde (10 MB) | Reddedilmeli. Sunucu belleği şişmemeli (ters vekilde boyut sınırı, bkz. Açık noktalar) |
+| 3.7 | Çok büyük gövde (10 MB), `Transfer-Encoding: chunked` ile de | `413`. Sunucu gövdenin tamamını okumamalı |
 | 3.8 | Hata cevaplarında dosya yolu, yığın izi ya da kütüphane sürümü var mı? | Olmamalı |
 
 ## 4. İstek sınırı ve kapasite (DoS)
@@ -70,6 +70,7 @@ Aşağıdaki örneklerde `A` geçerli API anahtarını, `U` ise `http://localhos
 | 4.4 | Eşzamanlı simülasyon sınırını doldurmak | Fazlası `503` |
 | 4.5 | Yanlış anahtarla 100 deneme | 61. denemeden sonra `429`, anahtar kontrolüne bile ulaşmamalı |
 | 4.6 | `SIMULASYON_ZAMAN_ASIMI_SN=5` ile uzun bir simülasyon | 5 sn sonra durum `hata` ("zaman aşımı"), yeni simülasyon başlatılabilmeli |
+| 4.7 | Bozuk JSON (`{`) ile 70 istek | 61. istekten sonra `429` (bozuk gövde sınırı atlatmamalı) |
 
 ## 5. CORS
 
@@ -110,6 +111,6 @@ Aşağıdaki örneklerde `A` geçerli API anahtarını, `U` ise `http://localhos
 
 ## Açık noktalar
 
-- İstek gövdesi için bir boyut sınırı yok. Ters vekil (nginx) kurulunca `client_max_body_size` ile sınırlanacak.
+- Gövde boyutu sınırı (4 KB) yalnızca simülasyon uçlarında var. Gövde alan yeni bir uç eklenirse o da `KorumaliRota` kullanmalı. Ters vekil (nginx) kurulunca ayrıca `client_max_body_size` ayarlanacak.
 - `/docs` üretimde kapatılsın mı, yoksa yalnızca belirli bir ağa mı açık olsun? Ekip olarak karar verilecek.
 - `main.py` (Yakup) gelince 7. bölüm Docker ile birlikte doldurulacak.

@@ -101,6 +101,7 @@ Cevap: `202 Accepted`. `Location` başlığı durum adresini verir.
 
 Hata kodları:
 - `401`: anahtar yok ya da yanlış.
+- `413`: istek gövdesi 4 KB'tan büyük.
 - `429`: istek sınırı aşıldı. `Retry-After` başlığı kaç saniye beklenmesi gerektiğini söyler.
 - `503`: aynı anda çok fazla simülasyon çalışıyor.
 

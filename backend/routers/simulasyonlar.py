@@ -10,10 +10,15 @@ Yakup'un ``main.py`` iskeletine baglamak icin:
 
 Koruma katmanlari (siraniyla):
 1. IP basina istek siniri (her iki uc)       -> 429
-2. API anahtari (yalnizca POST)               -> 401
-3. Anahtar basina istek siniri (yalnizca POST)-> 429
-4. Ayni anda calisan simulasyon siniri        -> 503
+2. Govde boyutu siniri                        -> 413
+3. JSON bicimi (bozuk JSON)                   -> 422
+4. API anahtari (yalnizca POST)               -> 401
 5. Girdi dogrulama (yalnizca bilinen senaryolar, fazladan alan yok) -> 422
+6. Anahtar basina istek siniri (yalnizca POST)-> 429
+7. Ayni anda calisan simulasyon siniri        -> 503
+
+1 ve 2 ``KorumaliRota`` icinde, govde okunmadan ONCE calisir. FastAPI govdeyi ``Depends``
+kontrollerinden once okur; sinir orada olsaydi bozuk JSON gonderen biri ona hic takilmazdi.
 """
 
 from __future__ import annotations
@@ -25,9 +30,10 @@ import uuid
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Callable, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Request, Response, status
+from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict
 
 import calistirici
@@ -208,15 +214,47 @@ ip_siniri = IstekSiniri("ip", limit=_ortam_sayisi("IP_SINIRI_DAKIKA", 60))
 anahtar_siniri = IstekSiniri("anahtar_baslatma", limit=_ortam_sayisi("BASLATMA_SINIRI_DAKIKA", 5))
 
 
-def _ip_siniri_kontrol(request: Request) -> None:
-    ip = ip_adresi(request)
-    ip_siniri.kontrol(ip, ip=ip)
+# En uzun gecerli istek 30 bayt civarinda; 4 KB fazlasiyla yeter.
+MAX_GOVDE_BAYT = 4096
+
+
+async def _sinirli_govde(request: Request) -> bytes:
+    """Govdeyi okur; sinir asilir asilmaz okumayi birakip 413 firlatir.
+
+    Content-Length basligina guvenmiyoruz: parcali (chunked) istekte hic yoktur.
+    """
+    govde = bytearray()
+    async for parca in request.stream():
+        govde += parca
+        if len(govde) > MAX_GOVDE_BAYT:
+            raise HTTPException(status_code=413, detail="Istek govdesi cok buyuk.")
+    return bytes(govde)
+
+
+class KorumaliRota(APIRoute):
+    """IP siniri ve govde siniri: FastAPI govdeyi okuyup JSON'a cevirmeden once calisir."""
+
+    def get_route_handler(self) -> Callable:
+        asil = super().get_route_handler()
+
+        async def korumali(request: Request) -> Response:
+            ip = ip_adresi(request)
+            ip_siniri.kontrol(ip, ip=ip)
+            govde = await _sinirli_govde(request)
+
+            # Govdeyi tukettik; FastAPI'ye okudugumuz kopyayi verecek yeni bir istek kur.
+            async def tekrar_ver() -> dict:
+                return {"type": "http.request", "body": govde, "more_body": False}
+
+            return await asil(Request(request.scope, tekrar_ver))
+
+        return korumali
 
 
 router = APIRouter(
     prefix="/api/simulasyonlar",
     tags=["simulasyonlar"],
-    dependencies=[Depends(_ip_siniri_kontrol)],  # anahtar kontrolunden ONCE calisir
+    route_class=KorumaliRota,
 )
 
 
@@ -224,7 +262,8 @@ router = APIRouter(
     "",
     status_code=status.HTTP_202_ACCEPTED,
     response_model=SimulasyonKabul,
-    responses={401: {"description": "Anahtar yok ya da yanlis"}, 429: {"description": "Istek siniri"},
+    responses={401: {"description": "Anahtar yok ya da yanlis"}, 413: {"description": "Govde cok buyuk"},
+               429: {"description": "Istek siniri"},
                503: {"description": "Cok fazla simulasyon calisiyor"}},
 )
 def simulasyon_baslat(

@@ -262,3 +262,37 @@ def test_zaman_asimindan_sonra_kapasite_bosalir(istemci, monkeypatch):
     run_id = istemci.post("/api/simulasyonlar", json={}, headers=BASLIK).json()["run_id"]
     _bitmesini_bekle(istemci, run_id)
     assert istemci.post("/api/simulasyonlar", json={}, headers=BASLIK).status_code == 202
+
+
+# ---------------------------------------------------------------- govde okunmadan onceki korumalar
+
+
+def test_bozuk_json_ip_sinirini_atlatamaz(istemci, monkeypatch):
+    monkeypatch.setattr(simulasyonlar.ip_siniri, "limit", 3)
+    kodlar = [
+        istemci.post("/api/simulasyonlar", content=b"{", headers={"Content-Type": "application/json"}).status_code
+        for _ in range(5)
+    ]
+    assert kodlar == [422, 422, 422, 429, 429]
+
+
+def _parcali(boyut):
+    """Content-Length olmadan (chunked) gonderilen govde."""
+    yield b" " * boyut
+
+
+@pytest.mark.parametrize("parcali", [False, True])
+def test_buyuk_govde_413(istemci, parcali):
+    boyut = simulasyonlar.MAX_GOVDE_BAYT + 1
+    govde = _parcali(boyut) if parcali else b" " * boyut
+    cevap = istemci.post("/api/simulasyonlar", content=govde, headers=BASLIK)
+    assert cevap.status_code == 413
+
+
+def test_sinirdaki_govde_kabul_edilir(istemci):
+    govde = b'{"senaryo":"gece"}'.ljust(simulasyonlar.MAX_GOVDE_BAYT)
+    cevap = istemci.post(
+        "/api/simulasyonlar", content=govde, headers={**BASLIK, "Content-Type": "application/json"}
+    )
+    assert cevap.status_code == 202
+    assert cevap.json()["senaryo"] == "gece"
