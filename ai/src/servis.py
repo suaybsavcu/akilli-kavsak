@@ -7,8 +7,11 @@ Iki fonksiyon:
 Dene:  cd ai && python src/servis.py
 """
 import json
+import logging
 import os
 import sys
+import threading
+import time
 
 # Bu dosya hangi klasorden cagrilirsa cagrilsin calissin diye yollar:
 SRC_DIR = os.path.dirname(os.path.abspath(__file__))      # ai/src
@@ -19,7 +22,10 @@ from sumo_rl import SumoEnvironment          # noqa: E402
 from stable_baselines3 import DQN            # noqa: E402
 
 from ayarlar import ORTAM                    # noqa: E402
+from bekci import AI_CEVAP_SINIRI_SN, FAZLAR, SARI_SN, Bekci   # noqa: E402
 from compare import calistir                 # noqa: E402
+
+log = logging.getLogger("bekci")
 
 KAVSAK_ID = 1
 KAVSAK_AD = "Diyarbakır - prototip kavşak"
@@ -106,9 +112,25 @@ def _seritler(env):
     return sonuc
 
 
-def simulasyon_akisi(senaryo="varsayilan"):
+def _ai_sor(model, obs):
+    """AI'a sorar, en fazla 15 sn bekler. (faz, cevap_suresi) doner; cevap yoksa (None, None)."""
+    cevap = []
+    is_parcasi = threading.Thread(
+        target=lambda: cevap.append(int(model.predict(obs, deterministic=True)[0])), daemon=True)
+    basla = time.monotonic()
+    is_parcasi.start()
+    is_parcasi.join(AI_CEVAP_SINIRI_SN)
+    if not cevap:
+        return None, None
+    faz = FAZLAR[cevap[0]] if 0 <= cevap[0] < len(FAZLAR) else None
+    return faz, time.monotonic() - basla
+
+
+def simulasyon_akisi(senaryo="varsayilan", model=None):
     """AI'nin yonettigi simulasyonu adim adim calistirir.
     Her adimda (10 sn) mimari.md'deki WebSocket mesajini yield eder.
+
+    Her karar once bekciden gecer (bekci.py). model: testte bozuk bir AI vermek icin.
 
     Kullanim:
         for mesaj in simulasyon_akisi("varsayilan"):
@@ -117,19 +139,30 @@ def simulasyon_akisi(senaryo="varsayilan"):
     _senaryo_kontrol(senaryo)
     # Tum yollar tam yol: hangi klasorden cagrilirsa cagrilsin calisir, klasor degistirmez
     ayarlar = {**ORTAM, "route_file": os.path.join(AI_DIR, SENARYOLAR[senaryo])}
-    model = DQN.load(os.path.join(AI_DIR, MODEL_YOLU))
+    model = model or DQN.load(os.path.join(AI_DIR, MODEL_YOLU))
+    bekci = Bekci()
+    onceki_kaynak = "ai"
     env = SumoEnvironment(**ayarlar, sumo_seed=42)
     try:
         obs, _ = env.reset()
         bitti = False
         while not bitti:
-            aksiyon = model.predict(obs, deterministic=True)[0]
-            obs, _, term, trunc, _ = env.step(aksiyon)
+            isik = env.traffic_signals[ISIK_ID]
+            # AI kilitliyse bosuna sorma
+            onerilen, sure = (None, None) if bekci.kilitli else _ai_sor(model, obs)
+            faz, kaynak = bekci.denetle(
+                onerilen, FAZLAR[isik.green_phase],
+                isik.time_since_last_phase_change - SARI_SN, sure, env.sim_step)
+            if kaynak != onceki_kaynak:   # K8: her gecisi kaydet
+                log.warning("%d. sn: kontrol %s -> %s (%s)", env.sim_step, onceki_kaynak, kaynak,
+                            bekci.neden if kaynak == "sabit_yedek" else "AI sorunsuz")
+                onceki_kaynak = kaynak
+            obs, _, term, trunc, _ = env.step(FAZLAR.index(faz))
             bitti = term or trunc
             yield {
                 "zaman_sn": int(env.sim_step),
                 "aktif_faz": _aktif_faz(env.sumo),
-                "kaynak": "ai",   # fail-safe bekcisi gelince "sabit_yedek" de olabilecek
+                "kaynak": kaynak,
                 "seritler": _seritler(env),
             }
     finally:
