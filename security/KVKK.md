@@ -12,6 +12,8 @@
 |---|---|---|---|
 | **IP adresi** | Denetim logu (`backend/logs/denetim.log`) | Bugün | **Evet.** Bir kişiyle ilişkilendirilebilir. |
 | **API anahtarı parmak izi** (`anahtar_id`) | Denetim logu | Bugün | Anahtar bir kişiye verildiyse **evet** |
+| **Panelde girilen API anahtarı** | Tarayıcıda, yalnızca sayfa açıkken bellekte | Bugün | Kişisel veri değil ama **gizli.** Kaydedilmez, sayfa kapanınca silinir. |
+| **Dil seçimi** (`tr` / `en`) | Tarayıcıda, `localStorage` | Bugün | **Hayır.** Panel çerez kullanmaz ve başka bir şey saklamaz. |
 | **Kamera görüntüsü** | Kamera → sayım (YOLO) | Faz 4 | **Evet.** Yüz, beden, araç. |
 | **Plaka** | Görüntüde | Faz 4 | **Evet.** Araç sahibine ulaştırır. |
 | **Araç sayıları ve kuyruk uzunlukları** | AI girdisi, WebSocket, panel | Bugün (simülasyon) | **Hayır.** Toplu ve anonim. Kişiye geri gidilemeyecek şekilde kalmalı. |
