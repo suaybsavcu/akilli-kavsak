@@ -1,7 +1,18 @@
 """Egitim ve kiyaslamanin ORTAK ayarlari (ikisi ayni kosullarda calissin)."""
+import os
+
+# ai/ klasorunun tam yolu. Program hangi klasorden calisirsa calissin dogru dosyayi bulur.
+AI_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def yol(*parcalar):
+    """yol("data", "kavsak.net.xml") -> C:/.../ai/data/kavsak.net.xml"""
+    return os.path.join(AI_DIR, *parcalar)
+
+
 ORTAM = dict(
-    net_file="data/kavsak.net.xml",
-    route_file="data/kavsak.rou.xml",
+    net_file=yol("data", "kavsak.net.xml"),
+    route_file=yol("data", "kavsak.rou.xml"),
     single_agent=True,
     use_gui=False,
     num_seconds=3600,
