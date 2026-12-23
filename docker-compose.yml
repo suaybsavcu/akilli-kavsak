@@ -18,6 +18,7 @@ services:
     volumes:
       - backend-loglar:/app/logs   # denetim logu konteyner silinse de kalsin
       - backend-veri:/app/veri     # SQLite (kavsaklar)
+      - ./ai/results:/ai/results:ro   # /ozet icin hazir kiyas sonuclari (salt okunur)
     # Sertlestirme
     read_only: true                # dosya sistemi salt okunur; yalnizca volume'ler ve /tmp yazilabilir
     tmpfs:
