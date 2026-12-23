@@ -86,6 +86,10 @@ API anahtarı istek başlığında gönderilir: `X-API-Key: ...`
 }
 ```
 
+İsteğe bağlı `?senaryo=sabah_pik` ile başka bir senaryonun sonucu istenir; verilmezse `varsayilan`. Bilinmeyen senaryo `422` alır.
+
+Bu uç simülasyon başlatmaz, hazır sonucu okur. Kavşak yoksa ya da o senaryo hiç çalıştırılmadıysa cevap `404` olur; önce `POST /api/simulasyonlar` ile çalıştırılmalıdır.
+
 ### Örnek: `POST /api/simulasyonlar`
 
 İstek (başlıkta `X-API-Key`). `senaryo` verilmezse `varsayilan` kullanılır. Bilinmeyen bir senaryo ya da fazladan bir alan gelirse cevap `422` olur.
