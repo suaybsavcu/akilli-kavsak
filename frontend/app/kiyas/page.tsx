@@ -1,37 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import KucukGrafik from "@/components/KucukGrafik";
 import { calismaOzetiGetir, ozetGetir, type OzetSonucu } from "@/lib/api";
 import { farkYuzdesi, sayi, yuzde } from "@/lib/bicim";
 import { type Dil, useDil } from "@/lib/dil";
 import { METINLER, type Metinler } from "@/lib/metinler";
+import { SENARYOLAR, type Senaryo, senaryoOku } from "@/lib/senaryolar";
+import type { Ozet } from "@/lib/tipler";
 
 type Satir = { ad: string; kisaAd: string; birim: string; basamak: number; sabit: number; ai: number; azIyi: boolean; fark?: number };
 
 export default function KiyasSayfasi() {
   const { m } = useDil();
-  const [sonuc, setSonuc] = useState<OzetSonucu | null>(null);
-  const [deneniyor, setDeneniyor] = useState(false);
-
-  const getir = useCallback(async () => {
-    setDeneniyor(true);
-    setSonuc(await ozetGetir(1));
-    setDeneniyor(false);
-  }, []);
-
-  useEffect(() => {
-    let iptal = false;
-    // Senaryo sayfasından gelindiyse adreste ?calisma=<run_id> olur: o çalışmanın sonucu gösterilir.
-    const calisma = new URLSearchParams(window.location.search).get("calisma");
-    (calisma ? calismaOzetiGetir(1, calisma) : ozetGetir(1)).then((s) => {
-      if (!iptal) setSonuc(s);
-    });
-    return () => {
-      iptal = true;
-    };
-  }, []);
-
   const k = m.kiyas;
   return (
     <>
@@ -39,7 +22,9 @@ export default function KiyasSayfasi() {
       <h1>{k.baslik}</h1>
       <p className="giris">{k.giris}</p>
 
-      {!sonuc ? <Yukleniyor metin={k.yukleniyor} /> : <Sonuc sonuc={sonuc} deneniyor={deneniyor} tekrarDene={getir} />}
+      <Suspense fallback={<Yukleniyor metin={k.yukleniyor} />}>
+        <Icerik />
+      </Suspense>
 
       <section className="yontem" aria-labelledby="yontem-baslik">
         <h2 id="yontem-baslik">{k.yontemBaslik}</h2>
@@ -58,30 +43,87 @@ export default function KiyasSayfasi() {
   );
 }
 
+/**
+ * Hangi sonucun gösterileceği adresten okunur:
+ *   ?senaryo=gece      o senaryonun kayıtlı sonucu
+ *   ?calisma=<run_id>  senaryo sayfasında başlatılan çalışmanın sonucu
+ */
+function Icerik() {
+  const { m } = useDil();
+  const k = m.kiyas;
+  const adres = useSearchParams();
+  const calisma = adres.get("calisma");
+  const senaryo = senaryoOku(adres.get("senaryo"));
+  const [deneme, setDeneme] = useState(0);
+  const [yuklenen, setYuklenen] = useState<{ istek: string; senaryo: Senaryo; sonuc: OzetSonucu } | null>(null);
+
+  const istek = `${calisma ?? ""}|${senaryo}|${deneme}`;
+  useEffect(() => {
+    let iptal = false;
+    (calisma ? calismaOzetiGetir(1, calisma) : ozetGetir(1, senaryo)).then((sonuc) => {
+      if (!iptal) setYuklenen({ istek, senaryo, sonuc });
+    });
+    return () => {
+      iptal = true;
+    };
+  }, [calisma, senaryo, istek]);
+
+  // Yeni sonuç gelene kadar eskisi soluk kalır; sayfa zıplamasın.
+  const bekliyor = yuklenen?.istek !== istek;
+  const secili = calisma ? yuklenen?.sonuc.ozet?.senaryo : senaryo;
+
+  return (
+    <>
+      <div className="senaryo-secici" role="group" aria-label={k.senaryoSec}>
+        {SENARYOLAR.map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={s === secili}
+            onClick={() => window.history.replaceState(null, "", `/kiyas?senaryo=${s}`)}
+          >
+            {m.ortak.senaryo[s]}
+          </button>
+        ))}
+      </div>
+      {!yuklenen ? (
+        <Yukleniyor metin={k.yukleniyor} />
+      ) : (
+        <div className="sonuc-alani" aria-busy={bekliyor}>
+          <Sonuc
+            sonuc={yuklenen.sonuc}
+            senaryoAdi={m.ortak.senaryo[yuklenen.senaryo]}
+            deneniyor={bekliyor}
+            tekrarDene={() => setDeneme((n) => n + 1)}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
 /** Backend'den gelen kavşak adı Türkçe; İngilizcede bilinen adın çevirisi gösterilir. */
 function kavsakAdi(ad: string, dil: Dil, m: Metinler) {
   return dil === "en" && ad === METINLER.tr.ortak.kavsakAdi ? m.ortak.kavsakAdi : ad;
 }
 
-function Sonuc({ sonuc, deneniyor, tekrarDene }: { sonuc: OzetSonucu; deneniyor: boolean; tekrarDene: () => void }) {
+type SonucProps = { sonuc: OzetSonucu; senaryoAdi: string; deneniyor: boolean; tekrarDene: () => void };
+
+function Sonuc({ sonuc, senaryoAdi, deneniyor, tekrarDene }: SonucProps) {
   const { dil, m } = useDil();
   const k = m.kiyas;
   const o = m.ortak;
   const { ozet, kaynak, neden, calisma } = sonuc;
-  const satirlar: Satir[] = [
-    { ad: k.bekleme, kisaAd: k.beklemeKisa, birim: o.sn, basamak: 1, sabit: ozet.sabit.ort_bekleme_sn, ai: ozet.ai.ort_bekleme_sn, azIyi: true, fark: ozet.fark_yuzde.bekleme },
-    { ad: k.yolculuk, kisaAd: k.yolculukKisa, birim: o.sn, basamak: 1, sabit: ozet.sabit.ort_yolculuk_sn, ai: ozet.ai.ort_yolculuk_sn, azIyi: true, fark: ozet.fark_yuzde.yolculuk },
-    { ad: k.gecen, kisaAd: k.gecenKisa, birim: o.arac, basamak: 0, sabit: ozet.sabit.gecen_arac, ai: ozet.ai.gecen_arac, azIyi: false },
-  ];
-  const s = (n: number, b: number) => sayi(n, b, dil);
 
   return (
     <>
-      <dl className="kunye">
-        <div><dt>{k.kunyeKavsak}</dt><dd>{kavsakAdi(ozet.ad, dil, m)}</dd></div>
-        <div><dt>{k.kunyeSenaryo}</dt><dd>{o.senaryo[ozet.senaryo] ?? ozet.senaryo}</dd></div>
-        <div><dt>{k.kunyeVeri}</dt><dd>{calisma ? k.veriCalisma(calisma.slice(0, 8)) : kaynak === "api" ? k.veriApi : k.veriKayitli}</dd></div>
-      </dl>
+      {ozet && (
+        <dl className="kunye">
+          <div><dt>{k.kunyeKavsak}</dt><dd>{kavsakAdi(ozet.ad, dil, m)}</dd></div>
+          <div><dt>{k.kunyeSenaryo}</dt><dd>{o.senaryo[ozet.senaryo] ?? ozet.senaryo}</dd></div>
+          <div><dt>{k.kunyeVeri}</dt><dd>{calisma ? k.veriCalisma(calisma.slice(0, 8)) : kaynak === "api" ? k.veriApi : k.veriKayitli}</dd></div>
+        </dl>
+      )}
 
       {kaynak === "deneme" && (
         <div className="not" role="status"><p>{k.notDeneme}</p></div>
@@ -94,7 +136,7 @@ function Sonuc({ sonuc, deneniyor, tekrarDene }: { sonuc: OzetSonucu; deneniyor:
       {kaynak === "ornek" && (
         <div className="not" role="status">
           <p>
-            {neden === "adres-yok" ? k.notAdresYok : k.notUlasilamadi} {k.notKayitli}
+            {neden === "adres-yok" ? k.notAdresYok : k.notUlasilamadi} {ozet && k.notKayitli}
           </p>
           {neden === "ulasilamadi" && (
             <button type="button" className="ikincil-buton" onClick={tekrarDene} disabled={deneniyor}>
@@ -104,6 +146,30 @@ function Sonuc({ sonuc, deneniyor, tekrarDene }: { sonuc: OzetSonucu; deneniyor:
         </div>
       )}
 
+      {ozet ? (
+        <Olcumler ozet={ozet} />
+      ) : (
+        <p className="sonuc-yok" role="status">
+          {k.sonucYok(senaryoAdi)} <Link href="/senaryo">{k.senaryoCalistir}</Link>
+        </p>
+      )}
+    </>
+  );
+}
+
+function Olcumler({ ozet }: { ozet: Ozet }) {
+  const { dil, m } = useDil();
+  const k = m.kiyas;
+  const o = m.ortak;
+  const satirlar: Satir[] = [
+    { ad: k.bekleme, kisaAd: k.beklemeKisa, birim: o.sn, basamak: 1, sabit: ozet.sabit.ort_bekleme_sn, ai: ozet.ai.ort_bekleme_sn, azIyi: true, fark: ozet.fark_yuzde.bekleme },
+    { ad: k.yolculuk, kisaAd: k.yolculukKisa, birim: o.sn, basamak: 1, sabit: ozet.sabit.ort_yolculuk_sn, ai: ozet.ai.ort_yolculuk_sn, azIyi: true, fark: ozet.fark_yuzde.yolculuk },
+    { ad: k.gecen, kisaAd: k.gecenKisa, birim: o.arac, basamak: 0, sabit: ozet.sabit.gecen_arac, ai: ozet.ai.gecen_arac, azIyi: false },
+  ];
+  const s = (n: number, b: number) => sayi(n, b, dil);
+
+  return (
+    <>
       <div className="tablo-sarmal">
         <table className="sonuc">
           <caption>{k.tabloBaslik}</caption>

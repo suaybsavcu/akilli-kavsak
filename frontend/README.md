@@ -38,7 +38,7 @@ npm run build
 | Adres | Sayfa | Durum |
 |---|---|---|
 | `/` | Doğrudan `/kiyas`'a yönlenir | Hazır |
-| `/kiyas` | Sabit ışık vs AI: bekleme, yolculuk süresi, geçen araç | Hazır (`GET /api/kavsaklar/1/ozet`) |
+| `/kiyas` | Sabit ışık vs AI: bekleme, yolculuk süresi, geçen araç | Hazır (`GET /api/kavsaklar/1/ozet?senaryo=…`); senaryo adresten okunur: `/kiyas?senaryo=gece` |
 | `/canli` | Canlı kavşak: kuşbakışı çizim, aktif faz, şerit kuyrukları, fail-safe bandı | Hazır (`WS /api/ws/kavsaklar/1`) |
 | `/senaryo` | Senaryo seç, API anahtarıyla başlat, durumu izle; bitince `/kiyas?calisma=<run_id>` açılır | Hazır (`POST /api/simulasyonlar`, `GET /api/simulasyonlar/{run_id}`) |
 
