@@ -50,6 +50,12 @@ Tüm yollar `/api` altında. JSON döner.
 
 API anahtarı istek başlığında gönderilir: `X-API-Key: ...`
 
+### Örnek: `GET /api/health`
+
+```json
+{"durum": "ayakta"}
+```
+
 ### Örnek: `GET /api/kavsaklar`
 
 ```json
