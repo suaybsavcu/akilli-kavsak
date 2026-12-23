@@ -12,10 +12,10 @@ Simülasyon başlatma, kimlik doğrulama, Docker ve otomatik testler Rumet'te ([
 ## Görevler
 
 ### Sprint 1 — İskelet
-- [ ] `backend/` içinde FastAPI iskeleti: `main.py`, `requirements.txt`, README'de çalıştırma komutu
-- [ ] `GET /api/health`
+- [x] `backend/` içinde FastAPI iskeleti: `main.py`, `requirements.txt`, README'de çalıştırma komutu
+- [x] `GET /api/health`
 - [ ] `GET /api/kavsaklar/{id}/ozet`: önce sabit JSON dön ([mimari.md](mimari.md)'deki örnek)
-- [ ] Swagger (`/docs`) açık olsun ki Atacan uçları oradan görsün
+- [x] Swagger (`/docs`) açık olsun ki Atacan uçları oradan görsün
 
 ### Sprint 2 — Gerçek veri
 - [ ] `/ozet`'i Şuayb'ın `ozet_hesapla()` fonksiyonuna bağla
@@ -29,8 +29,8 @@ Simülasyon başlatma, kimlik doğrulama, Docker ve otomatik testler Rumet'te ([
 
 Rehber: [git-rehberi.md](git-rehberi.md)
 
-- [ ] Git'i kur, `user.name` / `user.email` ayarla, davetini kabul et, repoyu `clone`la
-- [ ] **İlk PR (ısınma):** `.github/CODEOWNERS` dosyasında Yakup satırının başındaki `#` işaretini sil, `@YAKUP_GITHUB_ADI` yerine kendi GitHub adını yaz, üstündeki eski `/backend/ @rumetsasmaz` satırını sil → dal: `yakup/codeowners` → PR aç
+- [x] Git'i kur, `user.name` / `user.email` ayarla, davetini kabul et, repoyu `clone`la
+- [x] **İlk PR (ısınma):** `.github/CODEOWNERS` dosyasında Yakup satırının başındaki `#` işaretini sil, `@YAKUP_GITHUB_ADI` yerine kendi GitHub adını yaz, üstündeki eski `/backend/ @rumetsasmaz` satırını sil → dal: `yakup/codeowners` → PR aç
 - [ ] Her uç için ayrı dal ve PR: `yakup/health-ucu`, `yakup/ozet-ucu`, `yakup/websocket`
 - [ ] `backend/` Rumet ve Atacan ile ortak: başlamadan önce `git pull`, çakışma çıkarsa onlara sor, silme
 - [ ] Haftada en az bir PR incele (Rumet ya da Atacan'ın backend PR'ı)

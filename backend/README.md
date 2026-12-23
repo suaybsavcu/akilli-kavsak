@@ -38,18 +38,14 @@ Yazma uçları `auth.py` içindeki `api_anahtari_gerekli` dependency'si ile koru
 | `routers/kavsaklar.py` | `GET /api/kavsaklar`: kayıtlı kavşak listesi (salt okunur, IP başına istek sınırı) |
 | `kavsak_db.py` | SQLite `kavsaklar` tablosu (`id, ad, ilce, enlem, boylam, serit_sayisi`). Yoksa ilk istekte kurulur ve prototip kavşak eklenir. Dosya: `KAVSAK_DB`, boşsa `backend/veri/kavsaklar.db` |
 
-Yakup'un `main.py` iskeletine bağlamak:
+### Yakup'un parçası
 
-```python
-from fastapi import FastAPI
-from guvenlik import cors_ekle
-from routers import kavsaklar, simulasyonlar
+| Dosya | Ne yapar |
+|---|---|
+| `main.py` | Giriş noktası: uygulamayı kurar, CORS'u ekler, bütün router'ları bağlar |
+| `routers/health.py` | `GET /api/health`: servis ayakta mı (Docker HEALTHCHECK bunu kullanır) |
 
-app = FastAPI()
-cors_ekle(app)
-app.include_router(simulasyonlar.router)
-app.include_router(kavsaklar.router)
-```
+Yeni bir uç eklemek için `routers/` altına dosya açın, `main.py`'ye bir `app.include_router(...)` satırı ekleyin.
 
 ## Testler
 
@@ -75,7 +71,6 @@ docker compose up --build
 - Denetim logu ve SQLite, `backend-loglar` ve `backend-veri` volume'lerinde durur. Konteyner silinse de kalırlar, `docker compose down -v` ile silinirler.
 - Konteyner root olmayan bir kullanıcıyla ve salt okunur dosya sistemiyle çalışır.
 - **Simülasyon imajda sahte veriyle çalışır.** İmajda SUMO ve AI paketleri yok (`veri_kaynagi: "sahte"`). Gerçek simülasyon için aşağıdaki yerel kurulumu kullanın.
-- `main.py` (Yakup) gelene kadar backend konteyneri açılamaz, çünkü `uvicorn main:app` çalıştırılıyor.
 
 ### Yerel (Docker'sız)
 
