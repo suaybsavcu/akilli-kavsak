@@ -46,8 +46,12 @@ Yazma uçları `auth.py` içindeki `api_anahtari_gerekli` dependency'si ile koru
 | `routers/health.py` | `GET /api/health`: servis ayakta mı (Docker HEALTHCHECK bunu kullanır) |
 | `routers/ozet.py` | `GET /api/kavsaklar/{id}/ozet`: hazır kıyas sonucu. Simülasyon başlatmaz |
 | `olcum_db.py` | SQLite `olcumler` tablosu (`kavsaklar` ile aynı dosyada). Biten gerçek simülasyonlar buraya yazılır, sahte sonuçlar yazılmaz |
+| `routers/canli.py` | `WS /api/ws/kavsaklar/{id}`: canlı durum. `Origin` ve bağlantı sınırı kontrolü burada |
+| `canli_yayin.py` | Tek bir simülasyonu ayrı süreçte çalıştırıp bütün izleyicilere dağıtır |
 
 `/ozet` önce `olcumler` tablosuna, yoksa `ai/results/ozet_<senaryo>.json` dosyasına bakar. İkisi de yoksa `404` döner. Docker imajında `ai/` olmadığı için orada `/ozet` `404` verir ve panel örnek veriyi gösterir.
+
+Canlı yayın gerçek SUMO ister (`pip install -r ../ai/requirements.txt` ve SUMO kurulumu). Yoksa bağlantı `403` ile reddedilir ve panel örnek akışı oynatır. Tarayıcıdan bağlanmak için `FRONTEND_ORIGIN` dolu olmalıdır.
 
 Yeni bir uç eklemek için `routers/` altına dosya açın, `main.py`'ye bir `app.include_router(...)` satırı ekleyin.
 
