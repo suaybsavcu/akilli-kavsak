@@ -19,11 +19,11 @@ Simülasyon başlatma, kimlik doğrulama, Docker ve otomatik testler Rumet'te ([
 
 ### Sprint 2 — Gerçek veri
 - [x] `/ozet`'i Şuayb'ın `ozet_hesapla()` fonksiyonuna bağla
-- [ ] WebSocket `/api/ws/kavsaklar/{id}`: `simulasyon_akisi()` çıktısını canlı yayınla
+- [x] WebSocket `/api/ws/kavsaklar/{id}`: `simulasyon_akisi()` çıktısını canlı yayınla
 - [x] SQLite: `olcumler` tablosu (`kavsaklar` tablosunu Atacan ekliyor)
 
 ### Sprint 3
-- [ ] Kendi uçların için birer `pytest` testi (otomatik çalıştırmayı Rumet kuruyor)
+- [x] Kendi uçların için birer `pytest` testi (otomatik çalıştırmayı Rumet kuruyor)
 
 ## Git
 
