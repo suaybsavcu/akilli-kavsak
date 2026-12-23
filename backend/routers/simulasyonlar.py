@@ -38,6 +38,7 @@ from pydantic import BaseModel, ConfigDict
 
 import calistirici
 import denetim
+import olcum_db
 from auth import api_anahtari_gerekli
 from istek_siniri import IstekSiniri, ip_adresi
 
@@ -97,8 +98,8 @@ class SimulasyonDurumu(BaseModel):
 class SimulasyonDeposu:
     """Calismalari bellekte tutar ve arka planda calistirir.
 
-    Bellekte oldugu icin sunucu yeniden baslayinca kayitlar silinir. Kalici kayit
-    (SQLite) Yakup'un veritabani gelince eklenir.
+    Bellekte oldugu icin sunucu yeniden baslayinca calisma kayitlari silinir. Gercek (sahte
+    olmayan) sonuclar ayrica SQLite'taki ``olcumler`` tablosuna yazilir (olcum_db.py) ve kalir.
     """
 
     def __init__(
@@ -188,6 +189,12 @@ class SimulasyonDeposu:
             self._guncelle(run_id, durum="hata", hata="Simulasyon basarisiz oldu.", bitis_zamani=_simdi())
             denetim.kaydet("simulasyon_hata", run_id=run_id, anahtar_id=kayit["anahtar_id"])
             return
+        if kaynak == "ai":
+            try:
+                olcum_db.kaydet(sonuc)
+            except Exception:
+                # Kayit yazilamadi diye biten simulasyonun sonucu kaybolmasin.
+                log.exception("Olcum kaydedilemedi: %s", run_id)
         self._guncelle(run_id, durum="bitti", sonuc=sonuc, veri_kaynagi=kaynak, bitis_zamani=_simdi())
         denetim.kaydet("simulasyon_bitti", run_id=run_id, anahtar_id=kayit["anahtar_id"], veri_kaynagi=kaynak)
 

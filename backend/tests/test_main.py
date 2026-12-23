@@ -23,7 +23,7 @@ def test_swagger_acik(istemci):
 
 def test_butun_routerlar_bagli(istemci):
     yollar = istemci.get("/openapi.json").json()["paths"]
-    assert {"/api/health", "/api/kavsaklar", "/api/simulasyonlar", "/api/simulasyonlar/{run_id}"} <= set(yollar)
+    assert {"/api/health", "/api/kavsaklar", "/api/kavsaklar/{kavsak_id}/ozet", "/api/simulasyonlar", "/api/simulasyonlar/{run_id}"} <= set(yollar)
 
 
 def test_simulasyon_baslatma_anahtarsiz_401(istemci):

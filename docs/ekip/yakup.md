@@ -14,13 +14,13 @@ Simülasyon başlatma, kimlik doğrulama, Docker ve otomatik testler Rumet'te ([
 ### Sprint 1 — İskelet
 - [x] `backend/` içinde FastAPI iskeleti: `main.py`, `requirements.txt`, README'de çalıştırma komutu
 - [x] `GET /api/health`
-- [ ] `GET /api/kavsaklar/{id}/ozet`: önce sabit JSON dön ([mimari.md](mimari.md)'deki örnek)
+- [x] `GET /api/kavsaklar/{id}/ozet`: önce sabit JSON dön ([mimari.md](mimari.md)'deki örnek)
 - [x] Swagger (`/docs`) açık olsun ki Atacan uçları oradan görsün
 
 ### Sprint 2 — Gerçek veri
-- [ ] `/ozet`'i Şuayb'ın `ozet_hesapla()` fonksiyonuna bağla
+- [x] `/ozet`'i Şuayb'ın `ozet_hesapla()` fonksiyonuna bağla
 - [ ] WebSocket `/api/ws/kavsaklar/{id}`: `simulasyon_akisi()` çıktısını canlı yayınla
-- [ ] SQLite: `olcumler` tablosu (`kavsaklar` tablosunu Atacan ekliyor)
+- [x] SQLite: `olcumler` tablosu (`kavsaklar` tablosunu Atacan ekliyor)
 
 ### Sprint 3
 - [ ] Kendi uçların için birer `pytest` testi (otomatik çalıştırmayı Rumet kuruyor)
