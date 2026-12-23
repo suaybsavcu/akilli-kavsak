@@ -103,6 +103,8 @@ def test_iptal_edilen_baglanti_izleyici_olarak_kalmaz(monkeypatch):
     monkeypatch.setattr(yayin, "katil", katil)
 
     class SessizWs:
+        client = None
+
         async def accept(self):
             pass
 
@@ -115,6 +117,7 @@ def test_iptal_edilen_baglanti_izleyici_olarak_kalmaz(monkeypatch):
 
     asyncio.run(calistir())
     assert yayin.izleyici_sayisi() == 0
+    assert not canli.acik_baglantilar
 
 
 def test_simulasyon_acilamazsa_baglanti_reddedilir(kur, monkeypatch):
@@ -156,3 +159,28 @@ def test_baglanti_siniri(kur, monkeypatch):
         with istemci.websocket_connect(ADRES) as ws:
             ws.receive_json()
         assert _reddedildi(istemci)
+
+
+def test_ip_basina_acik_baglanti_siniri(kur, monkeypatch):
+    """Tek kisi butun izleyici yerlerini dolduramaz; ayrilinca yeri geri acilir."""
+    kur()
+    monkeypatch.setattr(canli, "MAX_IP_BAGLANTI", 2)
+    with TestClient(app, client=("1.1.1.1", 1)) as istemci:
+        baskasi = TestClient(app, client=("2.2.2.2", 1))
+        baskasi.portal = istemci.portal  # ayni olay dongusu, farkli IP
+        with istemci.websocket_connect(ADRES) as a:
+            with istemci.websocket_connect(ADRES) as b:
+                a.receive_json(), b.receive_json()
+                assert _reddedildi(istemci)
+                with baskasi.websocket_connect(ADRES) as c:
+                    assert c.receive_json()
+            with istemci.websocket_connect(ADRES) as d:
+                assert d.receive_json()
+    assert not canli.acik_baglantilar
+
+
+def test_reddedilen_baglanti_yer_tutmaz(kur):
+    kur(acilamayan_kaynak)
+    with TestClient(app) as istemci:
+        assert _reddedildi(istemci)
+    assert not canli.acik_baglantilar

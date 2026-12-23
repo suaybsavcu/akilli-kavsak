@@ -46,7 +46,7 @@ Yazma uçları `auth.py` içindeki `api_anahtari_gerekli` dependency'si ile koru
 | `routers/health.py` | `GET /api/health`: servis ayakta mı (Docker HEALTHCHECK bunu kullanır) |
 | `routers/ozet.py` | `GET /api/kavsaklar/{id}/ozet`: hazır kıyas sonucu. Simülasyon başlatmaz |
 | `olcum_db.py` | SQLite `olcumler` tablosu (`kavsaklar` ile aynı dosyada). Biten gerçek simülasyonlar buraya yazılır, sahte sonuçlar yazılmaz |
-| `routers/canli.py` | `WS /api/ws/kavsaklar/{id}`: canlı durum. `Origin` ve bağlantı sınırı kontrolü burada |
+| `routers/canli.py` | `WS /api/ws/kavsaklar/{id}`: canlı durum. `Origin` kontrolü ve bağlantı sınırları burada (IP başına aynı anda en fazla 5, toplam 100) |
 | `canli_yayin.py` | Tek bir simülasyonu ayrı süreçte çalıştırıp bütün izleyicilere dağıtır |
 
 `/ozet` önce `olcumler` tablosuna, yoksa `ai/results/ozet_<senaryo>.json` dosyasına bakar. İkisi de yoksa `404` döner. Docker imajında `ai/` olmadığı için orada `/ozet` `404` verir ve panel örnek veriyi gösterir.

@@ -151,7 +151,7 @@ Olmayan bir `run_id` için cevap `404` olur. `run_id` 32 haneli onaltılık (hex
 }
 ```
 
-Bütün izleyiciler aynı simülasyonu (`varsayilan`) görür; simülasyon bitince baştan başlar. Gerçek simülasyon çalıştırılamıyorsa, kavşak yoksa ya da `Origin` izinli değilse bağlantı kurulmadan `403` ile reddedilir.
+Bütün izleyiciler aynı simülasyonu (`varsayilan`) görür; simülasyon bitince baştan başlar. Gerçek simülasyon çalıştırılamıyorsa, kavşak yoksa, `Origin` izinli değilse ya da bağlantı sınırı dolduysa (IP başına aynı anda en fazla 5) bağlantı kurulmadan `403` ile reddedilir.
 
 `kaynak` alanı `ai` ya da `sabit_yedek` olur. Panel, fail-safe devreye girdiğinde bunu kırmızı uyarı olarak gösterir.
 
