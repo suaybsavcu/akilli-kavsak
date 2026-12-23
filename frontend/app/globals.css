@@ -66,6 +66,16 @@ h2 { font-size: 22px; line-height: 1.25; font-weight: 800; letter-spacing: -.01e
 .ikincil-buton:hover { background: var(--beton); }
 .ikincil-buton:disabled { opacity: .55; cursor: default; }
 
+/* kıyas: senaryo seçimi */
+.senaryo-secici { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 24px; border-bottom: 1px solid var(--cizgi); }
+.senaryo-secici button { font: inherit; padding: 8px 0 6px; margin-bottom: -1px; background: none; border: 0; border-bottom: 3px solid transparent;
+  color: var(--gri); cursor: pointer; }
+.senaryo-secici button:hover { color: var(--yazi); }
+.senaryo-secici button[aria-pressed="true"] { color: var(--yazi); font-weight: 700; border-bottom-color: var(--asfalt); }
+.sonuc-alani { transition: opacity .15s; }
+.sonuc-alani[aria-busy="true"] { opacity: .45; }
+.sonuc-yok { margin: 0; padding: 12px 0 40px; }
+
 /* sonuç tablosu */
 .tablo-sarmal { overflow-x: auto; }
 .sonuc { width: 100%; border-collapse: collapse; margin: 0 0 12px; }
@@ -183,6 +193,7 @@ footer .sarmal { display: flex; flex-wrap: wrap; justify-content: space-between;
   .paneller { grid-template-columns: 1fr; gap: 32px; }
   .panel-cizim { height: 130px; }
   .sonuc th, .sonuc td { padding: 12px 6px; }
+  .senaryo-secici { gap: 4px 18px; }
   .sonuc caption { font-size: 20px; }
   .sonuc { font-size: 15px; }
   .sonuc .uzun { display: none; }

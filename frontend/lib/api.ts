@@ -1,4 +1,5 @@
-import { ORNEK_OZET } from "./ornekVeri";
+import { KAYITLI_OZETLER, VARSAYILAN_AD } from "./ornekVeri";
+import type { Senaryo } from "./senaryolar";
 import type { Ozet, VeriKaynagi } from "./tipler";
 
 // API adresi repoda değil, frontend/.env.local içinde:
@@ -8,15 +9,14 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
 const ZAMAN_ASIMI_MS = 4000;
 
 export type OzetSonucu = {
-  ozet: Ozet;
+  /** null: bu senaryo için henüz sonuç yok */
+  ozet: Ozet | null;
   kaynak: VeriKaynagi;
   /** Örnek veriye neden düşüldü: adres tanımlı değil mi, yoksa backend cevap vermedi mi. */
   neden?: "adres-yok" | "ulasilamadi" | "calisma-yok";
   /** Sonuç bir senaryo çalışmasından geldiyse onun numarası */
   calisma?: string;
 };
-
-const VARSAYILAN_AD = ORNEK_OZET.ad;
 
 /**
  * Senaryo sayfasında başlatılan bir çalışmanın sonucu. Çalışma bulunamaz ya da bitmemişse
@@ -40,30 +40,33 @@ export async function calismaOzetiGetir(kavsakId: number, runId: string): Promis
   } catch {
     /* backend'e ulaşılamadı: aşağıda kayıtlı özete düşülür */
   }
-  const yedek = await ozetGetir(kavsakId);
+  const yedek = await ozetGetir(kavsakId, "varsayilan");
   return { ...yedek, neden: yedek.neden ?? "calisma-yok" };
 }
 
 /**
- * Kavşağın sabit ışık / AI kıyasını getirir.
- * API adresi yoksa, backend kapalıysa ya da hata dönerse örnek veriye düşer;
- * böylece panel backend olmadan da açılır.
+ * Kavşağın seçilen senaryodaki sabit ışık / AI kıyasını getirir.
+ * API adresi yoksa, backend kapalıysa ya da hata dönerse kayıtlı sonuca düşer;
+ * böylece panel backend olmadan da açılır. Backend 404 dönerse o senaryonun sonucu
+ * yok demektir: başka bir sonuç gösterilmez, ozet null olur.
  */
-export async function ozetGetir(kavsakId: number): Promise<OzetSonucu> {
-  if (!API_URL) return { ozet: ORNEK_OZET, kaynak: "ornek", neden: "adres-yok" };
+export async function ozetGetir(kavsakId: number, senaryo: Senaryo): Promise<OzetSonucu> {
+  const kayitli = KAYITLI_OZETLER[senaryo] ?? null;
+  if (!API_URL) return { ozet: kayitli, kaynak: "ornek", neden: "adres-yok" };
 
   const iptal = new AbortController();
   const sayac = setTimeout(() => iptal.abort(), ZAMAN_ASIMI_MS);
   try {
-    const cevap = await fetch(`${API_URL}/kavsaklar/${kavsakId}/ozet`, {
+    const cevap = await fetch(`${API_URL}/kavsaklar/${kavsakId}/ozet?senaryo=${senaryo}`, {
       signal: iptal.signal,
       cache: "no-store",
     });
+    if (cevap.status === 404) return { ozet: null, kaynak: "api" };
     if (!cevap.ok) throw new Error(`HTTP ${cevap.status}`);
     const ozet = (await cevap.json()) as Ozet;
     return { ozet, kaynak: "api" };
   } catch {
-    return { ozet: ORNEK_OZET, kaynak: "ornek", neden: "ulasilamadi" };
+    return { ozet: kayitli, kaynak: "ornek", neden: "ulasilamadi" };
   } finally {
     clearTimeout(sayac);
   }

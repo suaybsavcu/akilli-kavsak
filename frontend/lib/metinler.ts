@@ -46,6 +46,9 @@ const tr = {
     notAdresYok: "Panel henüz backend'e bağlı değil.",
     notUlasilamadi: "Backend'e şu an ulaşılamıyor.",
     notKayitli: "Gösterilen sayılar simülasyonun kayıtlı sonucu.",
+    senaryoSec: "Senaryo seç",
+    sonucYok: (senaryo: string) => `“${senaryo}” senaryosu için henüz kayıtlı sonuç yok.`,
+    senaryoCalistir: "Senaryo sayfasından çalıştır",
     tabloBaslik: "Sonuç",
     olcu: "Ölçü",
     fark: "Fark",
@@ -66,7 +69,7 @@ const tr = {
     yontemSumoSonra:
       " trafik simülatöründe kuruldu: iki yönlü, iki şeritli ana bulvar ve tek şeritli iki yan yol.",
     yontem: [
-      "Simülasyon 1 saat (3600 sn) sürdü. Varsayılan senaryoda saatte yaklaşık 2240 araç kavşağa geliyor.",
+      "Simülasyon 1 saat (3600 sn) sürdü. Kavşağa saatte yaklaşık 2240 araç geliyor; sabah ve akşam pikte 2680, gece 620.",
       "Yapay zekâ bir DQN ajanı. Her 10 saniyede hangi yönün yeşil yanacağını seçiyor; yeşil en az 10 sn, sarı 3 sn.",
       "İki koşu aynı rastgelelik tohumuyla çalıştı, yani kavşağa aynı araçlar aynı anda geldi.",
       "Süreler, SUMO'nun her araç için tuttuğu yolculuk kaydından (tripinfo) hesaplandı.",
@@ -189,6 +192,9 @@ const en: Metinler = {
     notAdresYok: "The panel is not connected to the backend yet.",
     notUlasilamadi: "The backend cannot be reached right now.",
     notKayitli: "The numbers shown are the simulation's saved result.",
+    senaryoSec: "Choose a scenario",
+    sonucYok: (senaryo: string) => `There is no saved result for the “${senaryo}” scenario yet.`,
+    senaryoCalistir: "Run it from the scenario page",
     tabloBaslik: "Result",
     olcu: "Measure",
     fark: "Change",
@@ -209,7 +215,7 @@ const en: Metinler = {
     yontemSumoSonra:
       " traffic simulator: a two-way boulevard with two lanes each way and two single-lane side roads.",
     yontem: [
-      "The simulation ran for 1 hour (3600 s). In the default scenario about 2,240 vehicles per hour arrive.",
+      "The simulation ran for 1 hour (3600 s). About 2,240 vehicles arrive per hour; 2,680 in the morning and evening peaks, 620 at night.",
       "The AI is a DQN agent. Every 10 seconds it picks which direction gets green; green lasts at least 10 s, yellow 3 s.",
       "Both runs used the same random seed, so the same vehicles arrived at the same moments.",
       "Times come from the trip record SUMO keeps for every vehicle (tripinfo).",
