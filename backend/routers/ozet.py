@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+from typing import get_args
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
@@ -55,8 +56,12 @@ def _ip_siniri_kontrol(request: Request) -> None:
     ip_siniri.kontrol(ip, ip=ip)
 
 
+# Dosya adi istekten gelen metinle kurulmaz, bu sabit tablodan secilir (path injection'a karsi).
+HAZIR_DOSYALAR = {s: f"ozet_{s}.json" for s in get_args(Senaryo)}
+
+
 def _hazir_dosya(kavsak_id: int, senaryo: str) -> dict | None:
-    dosya = calistirici.AI_SRC.parent / "results" / f"ozet_{senaryo}.json"
+    dosya = calistirici.AI_SRC.parent / "results" / HAZIR_DOSYALAR[senaryo]
     try:
         ozet = json.loads(dosya.read_text(encoding="utf-8"))
     except FileNotFoundError:
