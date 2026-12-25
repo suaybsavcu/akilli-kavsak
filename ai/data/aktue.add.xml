@@ -1,0 +1,9 @@
+<!-- Sensorlu (aktue) isik: arac geldikce yesil uzar, gelmezse isik degisir. -->
+<additional>
+  <tlLogic id="merkez" type="actuated" programID="aktue" offset="0">
+    <phase duration="42" minDur="10" maxDur="50" state="rrrGGGgrrrGGGg"/>
+    <phase duration="3" state="rrryyyyrrryyyy"/>
+    <phase duration="42" minDur="10" maxDur="50" state="GGgrrrrGGgrrrr"/>
+    <phase duration="3" state="yyyrrrryyyrrrr"/>
+  </tlLogic>
+</additional>
