@@ -130,7 +130,7 @@ function Sonuc({ sonuc, senaryoAdi, deneniyor, tekrarDene }: SonucProps) {
       )}
 
       {neden === "calisma-yok" && kaynak !== "ornek" && (
-        <div className="not" role="status"><p>{k.notCalismaYok}</p></div>
+        <div className="not" role="status"><p>{k.notCalismaYok} {ozet && k.notCalismaKayitli}</p></div>
       )}
 
       {kaynak === "ornek" && (

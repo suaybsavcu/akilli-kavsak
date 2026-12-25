@@ -42,7 +42,8 @@ const tr = {
     veriKayitli: "Kayıtlı sonuç",
     notDeneme:
       "Bu çalışma backend'in deneme modunda yapıldı: simülasyon servisi henüz bağlı olmadığı için sayılar gerçek bir simülasyondan gelmiyor.",
-    notCalismaYok: "İstenen senaryo çalışması bulunamadı ya da henüz bitmedi. Kavşağın kayıtlı sonucu gösteriliyor.",
+    notCalismaYok: "İstenen senaryo çalışması bulunamadı ya da henüz bitmedi.",
+    notCalismaKayitli: "Kavşağın kayıtlı sonucu gösteriliyor.",
     notAdresYok: "Panel henüz backend'e bağlı değil.",
     notUlasilamadi: "Backend'e şu an ulaşılamıyor.",
     notKayitli: "Gösterilen sayılar simülasyonun kayıtlı sonucu.",
@@ -188,7 +189,8 @@ const en: Metinler = {
     veriKayitli: "Saved result",
     notDeneme:
       "This run used the backend's test mode: the simulation service is not connected yet, so the numbers do not come from a real simulation.",
-    notCalismaYok: "The requested scenario run was not found or has not finished. Showing the intersection's saved result.",
+    notCalismaYok: "The requested scenario run was not found or has not finished.",
+    notCalismaKayitli: "Showing the intersection's saved result.",
     notAdresYok: "The panel is not connected to the backend yet.",
     notUlasilamadi: "The backend cannot be reached right now.",
     notKayitli: "The numbers shown are the simulation's saved result.",
