@@ -111,6 +111,6 @@ Aşağıdaki örneklerde `A` geçerli API anahtarını, `U` ise `http://localhos
 
 ## Açık noktalar
 
-- Gövde boyutu sınırı (4 KB) yalnızca simülasyon uçlarında var. Gövde alan yeni bir uç eklenirse o da `KorumaliRota` kullanmalı. Ters vekil (nginx) kurulunca ayrıca `client_max_body_size` ayarlanacak.
-- `/docs` üretimde kapatılsın mı, yoksa yalnızca belirli bir ağa mı açık olsun? Ekip olarak karar verilecek.
+- Gövde boyutu sınırı (4 KB) yalnızca simülasyon uçlarında var. Gövde alan yeni bir uç eklenirse o da `KorumaliRota` kullanmalı. Sunucu kurulumunda Caddy ayrıca 64 KB üstünü `413` ile reddeder.
+- `/docs` sunucu kurulumunda dışarıdan açılmaz ([SUNUCU.md](SUNUCU.md)). Belirli bir ağa açılsın mı, ekip olarak karar verilecek.
 - `main.py` (Yakup) gelince 7. bölüm Docker ile birlikte doldurulacak.

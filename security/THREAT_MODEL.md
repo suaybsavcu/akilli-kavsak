@@ -68,7 +68,7 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 | **Açık kalan** | ❌ Tek seviye yetki var. "Simülasyon başlatabilir" ile "sinyal programını değiştirebilir" ayrı roller olmalı (Faz 5 öncesi). |
 | | ❌ Anahtarların süresi dolmuyor. |
 | | ✅ Docker: portlar yalnızca `127.0.0.1`'e açık, konteyner root değil, dosya sistemi salt okunur, tüm Linux yetkileri kapalı, `.env` imaja girmiyor. |
-| | ❌ HTTPS: sunucuya kurulumda önüne bir ters vekil (Caddy / nginx) konmalı. HTTPS olmazsa anahtar ağda düz metin olarak gider. Ters vekil arkasında `ip_adresi()` gerçek istemci IP'sini vekilden alacak şekilde ayarlanmalı. |
+| | 🟡 HTTPS: `docker-compose.sunucu.yml` önüne Caddy koyar, anahtar ağda şifreli gider, istemci IP'si yalnızca vekilden okunur ([SUNUCU.md](SUNUCU.md)). Gerçek bir sunucuda henüz denenmedi. |
 
 ### T2. Hizmeti engelleme (DoS): D
 
@@ -175,7 +175,7 @@ Bugün de denetim logu **IP adresi** içerdiği için kişisel veri sayılır. B
 |---|---|---|---|
 | 1 | Fail-safe bekçisi ve testi | Şuayb + Rumet | T4: can güvenliği |
 | 2 | Secret scanning, push protection, dal kuralı (CI zorunlu) | Şuayb (repo ayarı) | T5, T4: düşük emek, yüksek fayda |
-| 3 | HTTPS + ters vekil (Docker ✅) | Rumet | T1: anahtar ağda düz gitmesin |
+| 3 | HTTPS + ters vekil (dosyalar ✅, gerçek sunucuda deneme) | Rumet | T1: anahtar ağda düz gitmesin |
 | 4 | Panelin anahtar tutmaması | Atacan + Rumet | T7 |
 | 5 | Sürüm sabitleme + Actions SHA | Rumet | T8 |
 | 6 | Rol ayrımı, anahtar süresi, ayrı log deposu | Rumet | T1, T6: Faz 5 öncesi |

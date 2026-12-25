@@ -10,6 +10,7 @@ Trafik ışığı kritik altyapıdır. Bu klasörde:
 | [`MANUEL_TEST.md`](MANUEL_TEST.md) | ✅ Elle güvenlik testi kontrol listesi (yeni uçta ve pilottan önce) |
 | [`FAIL_SAFE.md`](FAIL_SAFE.md) | ✅ Kurallar, önerilen bekçi arayüzü ve test planı. Testler bekçi kodunu bekliyor (#13) |
 | [`KVKK.md`](KVKK.md) | ✅ Kişisel veri envanteri, veri en aza indirme kuralları, saklama süreleri, pilot öncesi liste |
+| [`SUNUCU.md`](SUNUCU.md) | ✅ Sunucuya kurulum: HTTPS, ters vekil, istemci IP'si |
 
 Güvenlik açığı bildirimi: repo kökündeki [`SECURITY.md`](../SECURITY.md).
 

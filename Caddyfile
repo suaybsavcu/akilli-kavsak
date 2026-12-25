@@ -1,0 +1,28 @@
+# Ters vekil ayari. docker-compose.sunucu.yml kullanir.
+# Caddy sertifikayi kendisi alir ve yeniler, http'yi https'e yonlendirir.
+# Istemcinin gonderdigi X-Forwarded-For'u atar, yerine baglantinin gercek IP'sini yazar.
+{
+	admin off
+}
+
+{$ALAN_ADI} {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# API ve canli yayin (WebSocket). /docs ve /openapi.json disariya acilmaz.
+	handle /api/* {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

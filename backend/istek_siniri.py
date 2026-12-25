@@ -28,8 +28,9 @@ def ip_adresi(request: Request) -> str:
     """Istegi atanin IP adresi.
 
     ``X-Forwarded-For`` basligina bilerek GUVENMIYORUZ: istemci onu istedigi gibi
-    yazabilir ve her istekte farkli IP uydurup siniri atlatabilir. Sunucu ileride
-    bir ters vekil (nginx vb.) arkasina konursa bu fonksiyon o vekile gore ayarlanmali.
+    yazabilir ve her istekte farkli IP uydurup siniri atlatabilir. Ters vekil arkasinda
+    basligi uvicorn okur, o da yalnizca ``FORWARDED_ALLOW_IPS``'teki vekilden gelirse;
+    ``client.host`` buraya zaten gercek IP olarak gelir (bkz. security/SUNUCU.md).
     """
     return request.client.host if request.client else "bilinmiyor"
 
