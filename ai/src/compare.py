@@ -13,7 +13,7 @@ from stable_baselines3 import DQN
 from ayarlar import ORTAM, yol
 
 
-def calistir(ad, model=None, route_file=None):
+def calistir(ad, model=None, route_file=None, ek_dosya=None, tohum=42):
     """route_file verilmezse ayarlar.py'deki varsayilan trafik kullanilir."""
     trafik = yol(route_file) if route_file else ORTAM["route_file"]
     ayarlar = {**ORTAM, "route_file": trafik}
@@ -21,10 +21,14 @@ def calistir(ad, model=None, route_file=None):
     trip = yol("results", f"{ad}_{uuid.uuid4().hex}_trip.xml")   # sonuc dosyasinin tam yolu
     # sumo-rl bu ek komutu bosluklardan boluyor: "kurt adam" gibi bosluklu klasor adi bozulur.
     # O yuzden SUMO'ya su anki klasore gore kisa (goreli) yolu veriyoruz.
-    trip_sumo = os.path.relpath(trip)
-    env = SumoEnvironment(**ayarlar, sumo_seed=42, fixed_ts=(model is None),
-                          additional_sumo_cmd=f"--tripinfo-output {trip_sumo}")
+    komut = f"--tripinfo-output {os.path.relpath(trip)}"
+    if ek_dosya:   # ornek: data/aktue.add.xml (sensorlu isik programi)
+        komut += f" --additional-files {os.path.relpath(yol(ek_dosya))}"
+    env = SumoEnvironment(**ayarlar, sumo_seed=tohum, fixed_ts=(model is None),
+                          additional_sumo_cmd=komut)
     obs, _ = env.reset()
+    if hasattr(model, "baglan"):   # Max Pressure seritleri kendisi sayar
+        model.baglan(env)
     bitti = False
     while not bitti:
         aksiyon = model.predict(obs, deterministic=True)[0] if model else 0
