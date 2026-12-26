@@ -22,7 +22,7 @@ Trafik ışığı **kritik altyapıdır**. Rumet'in işi hem backend'in güvenli
 - [x] `GET /api/simulasyonlar/{run_id}`: durum (`bekliyor` / `calisiyor` / `bitti` / `hata`) ve sonuç
 - [x] İstek sınırı (rate limit) ve CORS: yalnızca frontend adresine izin
 - [x] Denetim logu: kim, ne zaman, hangi simülasyonu başlattı
-- [ ] Fail-safe testi: AI cevap vermezse / kural dışı karar verirse sabit programa dönüyor mu (bekçiyi Şuayb yazar, Rumet dışarıdan test eder; `ai/` koduna dokunmaz) — *kurallar ve test planı: [FAIL_SAFE.md](../../security/FAIL_SAFE.md); bekçi kodunu bekliyor (#13)*
+- [x] Fail-safe testi: AI cevap vermezse / kural dışı karar verirse sabit programa dönüyor mu (bekçiyi Şuayb yazar, Rumet dışarıdan test eder; `ai/` koduna dokunmaz)
 
 ### Sprint 3 — Paketleme
 - [ ] `backend/Dockerfile` + kökte `docker-compose.yml` (backend + frontend), CommunityHub'daki gibi — *dosyalar hazır; Yakup'un `main.py`'sini bekliyor (#11)*
