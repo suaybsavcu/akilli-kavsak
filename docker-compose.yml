@@ -12,7 +12,7 @@ services:
       - path: backend/.env
         required: true
     # Portlar yalnizca bu bilgisayara acik (127.0.0.1). Agdaki baska cihazlar erisemez.
-    # Sunucuya kurulumda onune HTTPS yapan bir ters vekil (nginx / Caddy) konur.
+    # Sunucuya kurulumda onune HTTPS yapan Caddy konur: docker-compose.sunucu.yml
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
