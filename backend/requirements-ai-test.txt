@@ -1,0 +1,8 @@
+# Yalnizca tests/test_ai_gercek.py icin (CI: .github/workflows/ai-testi.yml).
+# Denenmis surumler; ai/requirements.txt'de surum yazmadigi icin burada sabit.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
+stable-baselines3==2.9.2
+sumo-rl==1.4.5
+eclipse-sumo==1.29.0.1
+matplotlib==3.11.2
