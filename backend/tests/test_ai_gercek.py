@@ -1,0 +1,70 @@
+"""Gercek SUMO ve egitilmis modelle, backend'in kullandigi yoldan calisan testler.
+
+Diger testler AI yerine sahte fonksiyon kullanir; ai/ icindeki bir hatayi (ornegin silinen
+bir satir) goremezler. SUMO kurulu degilse bu dosya atlanir, CI'da ai-testi.yml calistirir.
+
+ai/ gecici bir klasore kopyalanir: kayitli ozet_*.json'lar kopyalanmaz ki simulasyon gercekten
+calissin, repodaki dosyalar da degismesin.
+"""
+
+import importlib.util
+import itertools
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+import calistirici
+
+pytestmark = pytest.mark.skipif(
+    importlib.util.find_spec("sumo_rl") is None, reason="SUMO ve AI paketleri kurulu degil"
+)
+
+ZAMAN_ASIMI_SN = 300
+
+
+@pytest.fixture
+def ai_kopyasi(tmp_path, monkeypatch):
+    asil = calistirici.AI_SRC.parent
+    for klasor in ("src", "data", "models"):
+        shutil.copytree(asil / klasor, tmp_path / "ai" / klasor)
+    (tmp_path / "ai" / "results").mkdir()
+    monkeypatch.setenv("TEST_AI_SRC", str(tmp_path / "ai" / "src"))
+    return tmp_path / "ai"
+
+
+# Hedefler modul duzeyinde: spawn ile acilan alt surec onlari adiyla bulur.
+def _ozet(senaryo):
+    calistirici.AI_SRC = Path(os.environ["TEST_AI_SRC"])
+    return calistirici.calistir(senaryo)
+
+
+def _ilk_mesajlar(senaryo):
+    sys.path.insert(0, os.environ["TEST_AI_SRC"])
+    import servis
+
+    return list(itertools.islice(servis.simulasyon_akisi(senaryo), 60)), "ai"
+
+
+def test_simulasyon_kayitli_sonucla_ayni(ai_kopyasi):
+    """Model ya da simulasyon degisip results/ guncellenmezse panel eski sayilari gosterir."""
+    sonuc, kaynak = calistirici.ayri_surecte_calistir("gece", ZAMAN_ASIMI_SN, _ozet)
+    assert kaynak == "ai"  # yuklenemeseydi sessizce "sahte" olurdu
+
+    kayitli = json.loads((calistirici.AI_SRC.parent / "results" / "ozet_gece.json").read_text(encoding="utf-8"))
+    for taraf in ("sabit", "ai"):
+        assert sonuc[taraf] == pytest.approx(kayitli[taraf], rel=0.05)
+    assert not list((ai_kopyasi / "results").glob("*_trip.xml"))  # ara dosya birikmesin
+
+
+def test_canli_akis_sozlesmeye_uyuyor(ai_kopyasi):
+    """docs/ekip/mimari.md'deki WebSocket mesaji. 60 adim = simulasyonda 10 dakika."""
+    mesajlar, _ = calistirici.ayri_surecte_calistir("varsayilan", ZAMAN_ASIMI_SN, _ilk_mesajlar)
+    assert [m["zaman_sn"] for m in mesajlar] == list(range(10, 610, 10))
+    assert {m["aktif_faz"] for m in mesajlar} >= {"dogu_bati_yesil", "kuzey_guney_yesil"}
+    assert {m["kaynak"] for m in mesajlar} == {"ai"}  # bekci saglam modeli devreden cikarmamali
+    for serit in mesajlar[-1]["seritler"]:
+        assert set(serit) == {"id", "kuyruk_arac", "bekleme_sn"}
