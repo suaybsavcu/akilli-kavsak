@@ -20,8 +20,10 @@ RUN groupadd --system app \
  && useradd --system --gid app --no-create-home --shell /usr/sbin/nologin app
 
 # Once yalnizca bagimliliklar: kod degisince bu katman onbellekten gelir, build hizli olur.
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+# requirements.lock: dolayli paketler dahil hepsi sabit surum ve ozetle. Indirilen dosya ozete
+# uymazsa kurulum durur. only-binary: kurulum sirasinda paketin kendi betigi (setup.py) calismaz.
+COPY requirements.lock .
+RUN pip install --require-hashes --only-binary :all: -r requirements.lock
 
 COPY . .
 RUN mkdir -p logs veri && chown app:app logs veri

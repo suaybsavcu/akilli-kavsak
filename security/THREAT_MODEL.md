@@ -152,9 +152,10 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 | | ✅ CI her PR'da `pip-audit` çalıştırır. |
 | | ✅ CI en az yetkiyle çalışır (`contents: read`). |
 | | ✅ Backend'in doğrudan bağımlılıkları `==` ile sabitlendi, Dependabot günceller. |
+| | ✅ Docker imajı `requirements.lock`'tan kurulur: dolaylı paketler de sabit, indirilen her dosyanın özeti (hash) denetlenir. |
 | | ✅ Actions etiketle değil commit SHA ile sabitlendi. |
 | | ✅ CodeQL statik analizi her PR'da ve haftalık çalışır (Python + iş akışı dosyaları). |
-| **Açık kalan** | 🟡 Dolaylı bağımlılıklar sabit değil. Bir kilit dosyası (`pip-compile --generate-hashes`) Linux hedefi için üretilmeli. |
+| **Açık kalan** | 🟡 `ai/requirements.txt`'de sürüm yazmıyor (Şuayb). |
 
 ### T9. Kişisel veri (KVKK): I
 
