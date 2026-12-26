@@ -16,7 +16,7 @@ Bu dosya, dört parçanın birbirine **nasıl bağlandığını** anlatır. Biri
 ```
 
 1. **Kaynak:** Bugün SUMO simülasyonu. Faz 4'te kamera görüntüsü.
-2. **AI:** Şerit başına kuyruk ve bekleme bilgisini alır, her 10 sn'de bir "hangi yöne yeşil" kararı verir.
+2. **AI:** Şerit başına kuyruk ve bekleme bilgisini alır, her 5 sn'de bir "hangi yöne yeşil" kararı verir (canlı akış, PPO).
 3. **Backend:** AI'ın ürettiği ölçümleri saklar, panele REST ve WebSocket ile sunar, simülasyon çalıştırma isteklerini kuyruğa alır.
 4. **Frontend:** Canlı kavşak görünümü, sabit ışık ve AI kıyası, senaryo seçme.
 
