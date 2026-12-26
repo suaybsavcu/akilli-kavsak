@@ -34,7 +34,7 @@ AI'ın ihtiyacı olan tek şey **şerit başına kaç araç olduğu ve ne kadar 
 
 | Veri | Süre | Nasıl silinir |
 |---|---|---|
-| Denetim logu (IP içerir) | **90 gün** 🟡 öneri | Docker'da log döndürme ve eski dosyaların silinmesi (yapılacak) |
+| Denetim logu (IP içerir) | **90 gün** 🟡 öneri (`DENETIM_SAKLAMA_GUN`) | Otomatik: log günlük ayrılır, süresi dolan dosya silinir (`denetim.py`) |
 | Uygulama logları (`docker logs`) | 3 × 10 MB (compose ayarı) | Docker otomatik siler |
 | Simülasyon kayıtları (`run_id`) | Sunucu yeniden başlayana kadar (bellekte) | Otomatik |
 | Kamera görüntüsü | **Saklanmaz** (V2). İstisna V3: 30 gün | Otomatik silme işi |

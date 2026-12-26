@@ -102,10 +102,10 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 |---|---|
 | **Senaryo** | Saldırgan AI ile sinyal kontrolcüsü arasındaki bağlantıyı ele geçirir ya da AI'ın kendisini değiştirir. Örnekler: model dosyasının değiştirilmesi, `servis.py`'ye kod eklenmesi. Çelişkili yeşiller ya da çok kısa fazlar üretmeye çalışır. |
 | **Etki** | **En ağır senaryo:** can güvenliği. |
-| **Önlemler** | 🟡 Mimari kural ([mimari.md](../docs/ekip/mimari.md)): AI hiçbir zaman son karar verici değildir. En az 10 sn yeşil ve 3 sn sarı kuralları AI'dan bağımsız bir bekçi tarafından denetlenir. Kural dışı karar gelirse ya da 15 sn cevap gelmezse sistem sabit programa döner. Bekçi kodu Şuayb'da, henüz yazılmadı. Kurallar ve test planı: [FAIL_SAFE.md](FAIL_SAFE.md). |
+| **Önlemler** | ✅ Mimari kural ([mimari.md](../docs/ekip/mimari.md)): AI hiçbir zaman son karar verici değildir. En az 10 sn yeşil ve 3 sn sarı kuralları AI'dan bağımsız bir bekçi tarafından denetlenir. Kural dışı karar gelirse ya da 15 sn cevap gelmezse sistem sabit programa döner. Bekçi `ai/src/bekci.py`'de, dışarıdan testleri her PR'da CI'da çalışır. Kurallar: [FAIL_SAFE.md](FAIL_SAFE.md). |
 | | ✅ `main` dalı yalnızca PR ve onayla değişir. CODEOWNERS'a göre `ai/` klasörünü yalnızca Şuayb onaylar. |
 | | ✅ CI her PR'da testleri ve bağımlılık taramasını çalıştırır. |
-| **Açık kalan** | ❌ Fail-safe bekçisi (Şuayb) ve onun dışarıdan testi (Rumet). |
+| **Açık kalan** | 🟡 Bekçi her adımda hata verirse sabit programa geçmiyor, kavşak o anki yeşilde kalıyor (Şuayb, [FAIL_SAFE.md](FAIL_SAFE.md)). |
 | | ❌ Sahada çelişkili yeşil yakmayı **donanım** seviyesinde engelleyen bir çatışma monitörü (conflict monitor) olmalı. Yazılım ne derse desin bu katman korunmalı. Belediyeye sorulacak. |
 | | ❌ Model dosyasının bütünlüğü: yüklemeden önce özet (hash) kontrolü ya da imza. |
 | | ❌ Sinyal kontrolcüsü ağı internetten ayrılmalı. AI sinyale yalnızca tek yönlü ve dar bir protokolle bağlanmalı. |
@@ -173,7 +173,7 @@ Bugün de denetim logu **IP adresi** içerdiği için kişisel veri sayılır. B
 
 | # | İş | Kim | Neden önce |
 |---|---|---|---|
-| 1 | Fail-safe bekçisi ve testi | Şuayb + Rumet | T4: can güvenliği |
+| 1 | Fail-safe bekçisi ve testi (✅, sürekli hata durumu kaldı) | Şuayb + Rumet | T4: can güvenliği |
 | 2 | Secret scanning, push protection, dal kuralı (CI zorunlu) | Şuayb (repo ayarı) | T5, T4: düşük emek, yüksek fayda |
 | 3 | HTTPS + ters vekil (Docker ✅) | Rumet | T1: anahtar ağda düz gitmesin |
 | 4 | Panelin anahtar tutmaması | Atacan + Rumet | T7 |
