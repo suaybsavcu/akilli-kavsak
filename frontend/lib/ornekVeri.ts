@@ -22,6 +22,13 @@ export const KAYITLI_OZETLER: Partial<Record<Senaryo, Ozet>> = {
     ai: { ort_bekleme_sn: 33.0, ort_yolculuk_sn: 105.3, gecen_arac: 2497 },
     fark_yuzde: { bekleme: -48.4, yolculuk: -19.3 },
   },
+  aksam_pik: {
+    ...ortak,
+    senaryo: "aksam_pik",
+    sabit: { ort_bekleme_sn: 64.9, ort_yolculuk_sn: 131.1, gecen_arac: 2379 },
+    ai: { ort_bekleme_sn: 38.8, ort_yolculuk_sn: 118.5, gecen_arac: 2467 },
+    fark_yuzde: { bekleme: -40.2, yolculuk: -9.7 },
+  },
   gece: {
     ...ortak,
     senaryo: "gece",
