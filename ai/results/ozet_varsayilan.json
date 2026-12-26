@@ -3,17 +3,17 @@
   "ad": "Diyarbakır - prototip kavşak",
   "senaryo": "varsayilan",
   "sabit": {
-    "ort_bekleme_sn": 52.1,
-    "ort_yolculuk_sn": 106.6,
+    "ort_bekleme_sn": 77.2,
+    "ort_yolculuk_sn": 135.8,
     "gecen_arac": 2120
   },
   "ai": {
-    "ort_bekleme_sn": 22.5,
-    "ort_yolculuk_sn": 74.8,
+    "ort_bekleme_sn": 23.9,
+    "ort_yolculuk_sn": 76.2,
     "gecen_arac": 2189
   },
   "fark_yuzde": {
-    "bekleme": -56.8,
-    "yolculuk": -29.8
+    "bekleme": -69.1,
+    "yolculuk": -43.9
   }
 }

@@ -1,0 +1,59 @@
+# AI kodunu gercek SUMO ve egitilmis modelle calistirir. Yavas ve buyuk paketler ister, bu yuzden
+# yalnizca ai/ ya da ona baglanan backend dosyalari degisince calisir.
+# Not: her PR'da calismadigi icin "required status check" yapilmamali, yoksa diger PR'lar takilir.
+name: ai-testi
+
+on:
+  pull_request:
+    paths:
+      - "ai/**"
+      - "backend/calistirici.py"
+      - "backend/requirements*.txt"
+      - "backend/tests/test_ai_gercek.py"
+      - ".github/workflows/ai-testi.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ai/**"
+      - "backend/calistirici.py"
+      - "backend/requirements*.txt"
+      - "backend/tests/test_ai_gercek.py"
+      - ".github/workflows/ai-testi.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-testi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gercek-simulasyon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      # pip ile gelen SUMO, penceresiz calissa da bu kutuphaneleri ister.
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libx11-6 libxext6 libxrender1 libgl1 libexpat1 libatomic1
+      - run: pip install -r requirements-dev.txt -r requirements-ai-test.txt
+      - run: |
+          SUMO_HOME="$(python -c 'import sumo; print(sumo.SUMO_HOME)')"
+          echo "SUMO_HOME=$SUMO_HOME" >> "$GITHUB_ENV"
+          "$SUMO_HOME/bin/sumo" --version
+      # Paketler yuklenemezse burada kirmizi olur; pytest testi sessizce atlamasin.
+      - run: python -c "import servis"
+        env:
+          PYTHONPATH: ../ai/src
+      - run: pytest -v tests/test_ai_gercek.py

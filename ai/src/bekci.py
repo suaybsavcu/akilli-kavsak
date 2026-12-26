@@ -1,6 +1,8 @@
 """Fail-safe bekcisi: AI'nin kararini isiga gitmeden once denetler.
 Kurallar: security/FAIL_SAFE.md
 """
+import math
+
 FAZLAR = ("dogu_bati_yesil", "kuzey_guney_yesil")
 EN_AZ_YESIL_SN = 10       # K1: yesil bu sure dolmadan degismez
 SARI_SN = 3               # K2: sariyi sumo-rl uygular (ayarlar.py, yellow_time)
@@ -21,10 +23,14 @@ class Bekci:
         self.son_yesil = {}    # her yon en son ne zaman yesildi
         self.ihlaller = []     # son 5 dakikadaki ihlallerin zamanlari
         self.sorunsuz_basi = None   # AI ne zamandan beri sorunsuz oneriyor
+        self.yedek_faz = FAZLAR[0]  # sabit programin en son verdigi faz
+        self.suresiz_adim = 0       # faz ya da sure okunamazsa sureyi karar sayarak olc
 
     def denetle(self, onerilen_faz, simdiki_faz, fazda_gecen_sn, ai_cevap_sn, zaman_sn):
         """(uygulanacak_faz, kaynak) doner. kaynak: "ai" ya da "sabit_yedek"."""
         try:
+            if not math.isfinite(zaman_sn):
+                raise ValueError("zaman_sn gecersiz")
             self._yesili_kaydet(simdiki_faz, zaman_sn)
             cevap_zamaninda = ai_cevap_sn is not None and 0 <= ai_cevap_sn <= AI_CEVAP_SINIRI_SN   # K3
             faz_gecerli = onerilen_faz in FAZLAR                       # K4
@@ -34,14 +40,16 @@ class Bekci:
             elif self.yedekte:
                 self._ai_donebilir_mi(zaman_sn)
             if self.yedekte:
-                return self._sabit_program(simdiki_faz, fazda_gecen_sn), "sabit_yedek"
+                return self._yedek(simdiki_faz, fazda_gecen_sn), "sabit_yedek"
+            if not math.isfinite(fazda_gecen_sn):
+                raise ValueError("fazda_gecen_sn gecersiz")
             return self._sure_kurallari(onerilen_faz, simdiki_faz, fazda_gecen_sn, zaman_sn), "ai"
         except Exception:
             # Bekcinin kendisi hata verse bile sonuc sabit programdir
             self.neden = "bekci hatasi"
             self.yedekte = True
             self.sorunsuz_basi = None
-            return (simdiki_faz if simdiki_faz in FAZLAR else FAZLAR[0]), "sabit_yedek"
+            return self._yedek(simdiki_faz, fazda_gecen_sn), "sabit_yedek"
 
     def insan_onayi(self):
         """K6 kilidini acar ve kontrolu AI'a geri verir. Yalnizca bir insan cagirmali."""
@@ -81,10 +89,25 @@ class Bekci:
                 return faz
         return onerilen_faz
 
+    def _yedek(self, simdiki_faz, fazda_gecen_sn):
+        """Sabit program. Girdiler bozuksa bile donmaz: kendi hatirladigi faz ve sayacla ilerler."""
+        try:
+            okunuyor = simdiki_faz in FAZLAR and math.isfinite(fazda_gecen_sn)
+        except Exception:
+            okunuyor = False
+        if okunuyor:
+            self.suresiz_adim = 0
+        else:
+            simdiki_faz = simdiki_faz if simdiki_faz in FAZLAR else self.yedek_faz
+            self.suresiz_adim += 1
+            fazda_gecen_sn = self.suresiz_adim * KARAR_ARALIGI_SN
+        self.yedek_faz = self._sabit_program(simdiki_faz, fazda_gecen_sn)
+        if self.yedek_faz != simdiki_faz:
+            self.suresiz_adim = 0
+        return self.yedek_faz
+
     def _sabit_program(self, simdiki_faz, fazda_gecen_sn):
         """Yesil suresi dolduysa siradaki yone gec, dolmadiysa ayni yonde kal."""
-        if simdiki_faz not in FAZLAR:
-            return FAZLAR[0]
         if fazda_gecen_sn < SABIT_YESIL_SN:
             return simdiki_faz
         return FAZLAR[1] if simdiki_faz == FAZLAR[0] else FAZLAR[0]

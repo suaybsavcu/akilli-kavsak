@@ -192,8 +192,6 @@ def test_bekci_hatasindan_sonra_ai_hemen_donemez():
     assert _sorunsuz_sure(bekci, 10, 1000) == 310
 
 
-@pytest.mark.xfail(strict=True, reason="Bilinen hata: surekli hatada bekci o anki yesili tekrar donuyor, "
-                                      "diger yon hic yesil almiyor. ai/src/bekci.py duzelince bu isaret kaldirilir.")
 def test_bekci_surekli_hata_verirse_de_iki_yon_yesil_alir():
     """Fail-closed: sonuc sabit program olmali, o anki yesilde donup kalmak degil."""
     bekci, simdiki, gorulen = b.Bekci(), DB, set()

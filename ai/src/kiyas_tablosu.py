@@ -17,22 +17,39 @@ SENARYOLAR = {
     "aksam_pik": "data/aksam_pik.rou.xml",
     "gece": "data/gece.rou.xml",
 }
-YONTEMLER = ["Sabit isik", "Sensorlu (aktue)", "Max Pressure", "Max Pressure (duranlar)", "Yapay zeka (DQN)"]
+YONTEMLER = ["Sabit 42 sn", "Kor 20 sn", "Kor 15 sn", "Sensorlu (aktue)", "Max Pressure", "Max Pressure (5 sn karar)",
+             "Yapay zeka (DQN)"]
 TOHUMLAR = [42, 43, 44]   # rastgele trafik numaralari
+
+
+class KorKontrol:
+    """Baseline: trafige bakmadan her N kararda bir faz degistirir."""
+
+    def __init__(self, n):
+        self.n, self.adim = n, 0
+
+    def predict(self, obs, deterministic=True):
+        faz = (self.adim // self.n) % 2
+        self.adim += 1
+        return faz, None
 
 
 def tek_deneme(is_):
     yontem, senaryo, tohum = is_
-    model, ek_dosya = None, None
+    model, ek_dosya, karar_sn = None, None, 10
     if yontem == "Sensorlu (aktue)":
         ek_dosya = "data/aktue.add.xml"
+    elif yontem == "Kor 20 sn":
+        model = KorKontrol(2)
+    elif yontem == "Kor 15 sn":
+        model, karar_sn = KorKontrol(3), 5
     elif yontem == "Max Pressure":
         model = MaxPressure()
-    elif yontem == "Max Pressure (duranlar)":
-        model = MaxPressure(sadece_duranlar=True)
+    elif yontem == "Max Pressure (5 sn karar)":
+        model, karar_sn = MaxPressure(), 5
     elif yontem == "Yapay zeka (DQN)":
         model = DQN.load(yol("models", "dqn_kavsak"))
-    _, bekleme, _, adet = calistir("tablo", model, SENARYOLAR[senaryo], ek_dosya, tohum)
+    _, bekleme, _, adet = calistir("tablo", model, SENARYOLAR[senaryo], ek_dosya, tohum, karar_sn)
     return bekleme, adet
 
 
@@ -58,7 +75,8 @@ if __name__ == "__main__":
             adet[y, s] = f"{sum(a) / len(a):.0f}"
 
     metin = ("# Kiyas tablosu\n\nUreten: `ai/src/kiyas_tablosu.py`. "
-             f"Her hucre {len(TOHUMLAR)} denemenin ortalamasi, parantezde en dusuk ve en yuksek deger.\n\n"
+             f"Her hucre {len(TOHUMLAR)} denemenin ortalamasi, parantezde en dusuk ve en yuksek deger. "
+             "Yolda kalan ve kavsaga giremeyen araclar da dahildir.\n\n"
              + tablo_yaz("Ortalama bekleme (sn, dusuk olan iyi)", bekleme) + "\n"
              + tablo_yaz("Kavsaktan gecen arac (yuksek olan iyi)", adet))
     with open(yol("results", "kiyas_tablosu.md"), "w", encoding="utf-8") as f:

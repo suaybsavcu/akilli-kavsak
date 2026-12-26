@@ -57,9 +57,20 @@ Yeni bir uç eklemek için `routers/` altına dosya açın, `main.py`'ye bir `ap
 
 ## Testler
 
+`tests/test_ai_gercek.py` gerçek SUMO ve modelle çalışır, paketleri kurulu değilse atlanır. CI'da `ai/` değişince `ai-testi.yml` çalıştırır.
+
 ```bash
 pip install -r requirements-dev.txt
 pytest
+```
+
+### Paket sürümü değişince
+
+Docker imajı `requirements.txt`'den değil `requirements.lock`'tan kurulur. `requirements.txt` değiştiyse (Dependabot PR'ları dahil) kilidi yenileyin, yoksa `test_kilit.py` kırmızı olur. `backend/` içinde:
+
+```bash
+pip install uv
+uv pip compile requirements.txt -o requirements.lock --generate-hashes --python-platform linux --python-version 3.12 --no-annotate --custom-compile-command "backend/README.md"
 ```
 
 ## Çalıştırma

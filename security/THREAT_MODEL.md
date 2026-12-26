@@ -68,7 +68,7 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 | **Açık kalan** | ❌ Tek seviye yetki var. "Simülasyon başlatabilir" ile "sinyal programını değiştirebilir" ayrı roller olmalı (Faz 5 öncesi). |
 | | ❌ Anahtarların süresi dolmuyor. |
 | | ✅ Docker: portlar yalnızca `127.0.0.1`'e açık, konteyner root değil, dosya sistemi salt okunur, tüm Linux yetkileri kapalı, `.env` imaja girmiyor. |
-| | ❌ HTTPS: sunucuya kurulumda önüne bir ters vekil (Caddy / nginx) konmalı. HTTPS olmazsa anahtar ağda düz metin olarak gider. Ters vekil arkasında `ip_adresi()` gerçek istemci IP'sini vekilden alacak şekilde ayarlanmalı. |
+| | 🟡 HTTPS: `docker-compose.sunucu.yml` önüne Caddy koyar, anahtar ağda şifreli gider, istemci IP'si yalnızca vekilden okunur ([SUNUCU.md](SUNUCU.md)). Gerçek bir sunucuda henüz denenmedi. |
 
 ### T2. Hizmeti engelleme (DoS): D
 
@@ -76,7 +76,7 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 |---|---|
 | **Senaryo** | Biri binlerce istek atar ya da çok sayıda simülasyon başlatıp CPU'yu tüketir. Panel ve API cevap veremez hâle gelir. |
 | **Önlemler** | ✅ IP başına 60 istek/dk, anahtar başına 5 başlatma/dk. Aşılırsa `429` + `Retry-After`. |
-| | ✅ Aynı anda en fazla 1 simülasyon çalışır (`MAX_ESZAMANLI_SIMULASYON`). Fazlası `503` alır. `ai/` tarafı her çalışmada aynı sonuç dosyalarına yazdığı için #15 kapanana kadar 1'de kalır. |
+| | ✅ Aynı anda en fazla 2 simülasyon çalışır (`MAX_ESZAMANLI_SIMULASYON`). Fazlası `503` alır. |
 | | ✅ Her simülasyon ayrı bir süreçte çalışır ve en fazla 600 sn sürebilir (`SIMULASYON_ZAMAN_ASIMI_SN`). Süre aşılırsa süreç **ve başlattığı SUMO** birlikte öldürülür (Linux'ta süreç grubu, Windows'ta `taskkill /T`), kapasite boşalır. SUMO çökerse API ayakta kalır. |
 | | ✅ Bellekte tutulan kayıt sayısının üst sınırı var (1000). |
 | | ✅ Log şişirmeye karşı sınır aşımı pencere başına yalnızca bir kez loglanır. |
@@ -152,9 +152,10 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 | | ✅ CI her PR'da `pip-audit` çalıştırır. |
 | | ✅ CI en az yetkiyle çalışır (`contents: read`). |
 | | ✅ Backend'in doğrudan bağımlılıkları `==` ile sabitlendi, Dependabot günceller. |
+| | ✅ Docker imajı `requirements.lock`'tan kurulur: dolaylı paketler de sabit, indirilen her dosyanın özeti (hash) denetlenir. |
 | | ✅ Actions etiketle değil commit SHA ile sabitlendi. |
 | | ✅ CodeQL statik analizi her PR'da ve haftalık çalışır (Python + iş akışı dosyaları). |
-| **Açık kalan** | 🟡 Dolaylı bağımlılıklar sabit değil. Bir kilit dosyası (`pip-compile --generate-hashes`) Linux hedefi için üretilmeli. |
+| **Açık kalan** | 🟡 `ai/requirements.txt`'de sürüm yazmıyor (Şuayb). |
 
 ### T9. Kişisel veri (KVKK): I
 
@@ -175,7 +176,7 @@ Bugün de denetim logu **IP adresi** içerdiği için kişisel veri sayılır. B
 |---|---|---|---|
 | 1 | Fail-safe bekçisi ve testi (✅, sürekli hata durumu kaldı) | Şuayb + Rumet | T4: can güvenliği |
 | 2 | Secret scanning, push protection, dal kuralı (CI zorunlu) | Şuayb (repo ayarı) | T5, T4: düşük emek, yüksek fayda |
-| 3 | HTTPS + ters vekil (Docker ✅) | Rumet | T1: anahtar ağda düz gitmesin |
+| 3 | HTTPS + ters vekil (dosyalar ✅, gerçek sunucuda deneme) | Rumet | T1: anahtar ağda düz gitmesin |
 | 4 | Panelin anahtar tutmaması | Atacan + Rumet | T7 |
 | 5 | Sürüm sabitleme + Actions SHA | Rumet | T8 |
 | 6 | Rol ayrımı, anahtar süresi, ayrı log deposu | Rumet | T1, T6: Faz 5 öncesi |

@@ -30,7 +30,7 @@ Trafik ışığı **kritik altyapıdır**. Rumet'in işi hem backend'in güvenli
 - [x] `security/THREAT_MODEL.md`: kısa tehdit modeli. En az: sahte sayım verisi, API'ye yetkisiz erişim, DoS, sinyal bağlantısının ele geçirilmesi
 
 ### Sonra (zaman olursa)
-- OWASP ZAP taraması
+- OWASP ZAP taraması — *yerel kurulumda yapıldı ([SUNUCU.md](../../security/SUNUCU.md)); gerçek sunucuda tekrarlanacak*
 - KVKK notu: kamera görüntüsü saklama kuralları (bulanıklaştırma kodunu Şuayb yazar)
 - Belediye için kısa "güvenlik özeti"
 

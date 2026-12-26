@@ -1,0 +1,63 @@
+# Sunucu kurulumu: HTTPS yapan ters vekil (Caddy) + backend + panel. Tek basina calismaz,
+# docker-compose.yml'nin ustune eklenir:
+#
+#   ALAN_ADI=kavsak.ornek.com docker compose -f docker-compose.yml -f docker-compose.sunucu.yml up -d --build
+#
+# Disariya yalnizca 80 ve 443 acilir. Ayrintilar: security/SUNUCU.md
+
+services:
+  vekil:
+    # Etiketle degil icerik ozetiyle sabit; Dependabot (docker-compose) gunceller.
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    environment:
+      ALAN_ADI: ${ALAN_ADI:?ALAN_ADI gerekli, ornek kavsak.ornek.com}
+    ports:
+      - "80:80"      # yalnizca HTTPS'e yonlendirme ve sertifika alma
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - vekil-veri:/data      # sertifikalar; silinirse yeniden alinir
+      - vekil-ayar:/config
+    networks:
+      ic:
+        ipv4_address: 172.30.57.10
+    depends_on:
+      - backend
+      - frontend
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]    # 80 ve 443'u dinleyebilmek icin gereken tek yetki
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  backend:
+    ports: !reset []               # dogrudan erisim yok, yalnizca vekil uzerinden
+    environment:
+      FRONTEND_ORIGIN: https://${ALAN_ADI}
+      # uvicorn gercek istemci IP'sini X-Forwarded-For'dan YALNIZCA bu adresten gelirse okur.
+      # '*' yazmayin: o zaman herkes sahte IP uydurup istek sinirini asar.
+      FORWARDED_ALLOW_IPS: 172.30.57.10
+    networks: [ic]
+
+  frontend:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: https://${ALAN_ADI}/api
+    ports: !reset []
+    networks: [ic]
+
+networks:
+  ic:
+    ipam:
+      config:
+        - subnet: 172.30.57.0/24   # vekilin adresi sabit olsun diye
+
+volumes:
+  vekil-veri:
+  vekil-ayar:
