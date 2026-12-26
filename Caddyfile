@@ -11,7 +11,13 @@
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Panel API anahtarini tarayicida kullanir. connect-src: sayfaya zararli kod girse bile
+		# anahtari baska bir siteye istekle gonderemez. 'unsafe-inline' Next.js'in sayfaya gomdugu
+		# baslangic betikleri icin gerekli.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss://{$ALAN_ADI}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		-Server
+		-X-Powered-By
 	}
 
 	# API ve canli yayin (WebSocket). /docs ve /openapi.json disariya acilmaz.

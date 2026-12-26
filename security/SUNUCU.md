@@ -53,3 +53,15 @@ curl -m 5 http://$ALAN_ADI:8000/api/health                 # bağlanamamalı
 ```
 
 Denetim logundaki `ip` alanı sizin IP'niz olmalı, `172.30.57.10` değil. Ardından [MANUEL_TEST.md](MANUEL_TEST.md) listesini uygulayın.
+
+## OWASP ZAP taraması (2026-12-26, yerel kurulum)
+
+API'ye etkin tarama (`zap-api-scan`, geçerli anahtarla) ve panele temel tarama (`zap-baseline`) yapıldı. Hata (FAIL) çıkmadı.
+
+| Uyarı | Karar |
+|---|---|
+| CSP ve `Permissions-Policy` yok, `X-Powered-By` görünüyor | `Caddyfile`'da düzeltildi |
+| `/api/simulasyonlar` `503` dönüyor | Beklenen: eşzamanlı simülasyon sınırı |
+| Diğerleri (önbellek, `Cross-Origin-*` başlıkları) | Kabul edildi: çerez ya da kişisel veri içeren sayfa yok |
+
+Gerçek sunucuda kurulumdan sonra tekrarlanmalı. Yalnızca kendi sunucunuzu tarayın.
