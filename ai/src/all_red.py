@@ -1,5 +1,5 @@
 """Sari + all-red gecisli kavsak ortami: 5 sn'de bir karar, 3 sn sari, 1 sn butun yonler kirmizi.
-PPO bu ortamda egitildi; canli akis da ayni ortami kullanir (bkz. servis.py).
+Canli akis (servis.py) ve PPO egitimi bu ortami kullanir.
 """
 from sumo_rl import SumoEnvironment
 
@@ -11,8 +11,8 @@ GECIS_SN = SARI_SN + ALL_RED_SN   # sumo-rl ikisini tek gecis suresi (yellow_tim
 
 
 class AllRedKavsak(SumoEnvironment):
-    def __init__(self, **ayarlar):
-        super().__init__(**{**ayarlar, "delta_time": KARAR_SN, "yellow_time": GECIS_SN})
+    def __init__(self, karar_sn=KARAR_SN, **ayarlar):
+        super().__init__(**{**ayarlar, "delta_time": karar_sn, "yellow_time": GECIS_SN})
 
     def _sumo_step(self):
         # sumo-rl gecis boyunca sari yakar. Sari suresi dolunca kalan 1 sn'yi kirmiziya ceviriyoruz;

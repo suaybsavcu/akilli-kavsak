@@ -18,20 +18,20 @@ SRC_DIR = os.path.dirname(os.path.abspath(__file__))      # ai/src
 AI_DIR = os.path.dirname(SRC_DIR)                         # ai
 sys.path.insert(0, SRC_DIR)  # backend bizi disaridan import ederse compare/ayarlar bulunsun
 
-from stable_baselines3 import DQN, PPO       # noqa: E402
+from stable_baselines3 import DQN            # noqa: E402
 
 from all_red import GECIS_SN, AllRedKavsak   # noqa: E402
 from ayarlar import ORTAM                    # noqa: E402
 from bekci import AI_CEVAP_SINIRI_SN, FAZLAR, Bekci   # noqa: E402
 from compare import calistir                 # noqa: E402
+from max_pressure import MaxPressure         # noqa: E402
 
 log = logging.getLogger("bekci")
 
 KAVSAK_ID = 1
 KAVSAK_AD = "Diyarbakır - prototip kavşak"
-MODEL_YOLU = "models/dqn_kavsak"            # ozet_hesapla: kayitli kiyas sonuclari bu modelin
-CANLI_MODEL_YOLU = "models/ppo_kavsak"      # simulasyon_akisi
-MESAJ_ARALIGI_SN = 10                       # mimari.md: panele 10 sn'de bir mesaj
+MODEL_YOLU = "models/dqn_kavsak"   # ozet_hesapla: kayitli kiyas sonuclari bu modelin
+MESAJ_ARALIGI_SN = 10   # mimari.md: panele 10 sn'de bir mesaj
 ISIK_ID = "merkez"
 
 # mimari.md'deki senaryo adlari -> trafik dosyasi (uretmek icin: python src/sade_kavsak.py)
@@ -129,8 +129,8 @@ def _ai_sor(model, obs):
 
 
 def simulasyon_akisi(senaryo="varsayilan", model=None):
-    """AI'nin yonettigi simulasyonu adim adim calistirir.
-    AI 5 sn'de bir karar verir; mimari.md'deki WebSocket mesaji 10 sn'de bir yield edilir.
+    """Max Pressure'in yonettigi simulasyonu adim adim calistirir (neden o: results/bekcili_kiyas.md).
+    5 sn'de bir karar verir; mimari.md'deki WebSocket mesaji 10 sn'de bir yield edilir.
 
     Her karar once bekciden gecer (bekci.py). model: testte bozuk bir AI vermek icin.
 
@@ -141,12 +141,14 @@ def simulasyon_akisi(senaryo="varsayilan", model=None):
     _senaryo_kontrol(senaryo)
     # Tum yollar tam yol: hangi klasorden cagrilirsa cagrilsin calisir, klasor degistirmez
     ayarlar = {**ORTAM, "route_file": os.path.join(AI_DIR, SENARYOLAR[senaryo])}
-    model = model or PPO.load(os.path.join(AI_DIR, CANLI_MODEL_YOLU), device="cpu")
+    model = model or MaxPressure(sadece_duranlar=True)
     bekci = Bekci()
     onceki_kaynak = "ai"
     env = AllRedKavsak(**ayarlar, sumo_seed=42)
     try:
         obs, _ = env.reset()
+        if hasattr(model, "baglan"):   # Max Pressure seritleri kendisi sayar
+            model.baglan(env)
         bitti = False
         mesaj_kaynagi = "ai"
         while not bitti:

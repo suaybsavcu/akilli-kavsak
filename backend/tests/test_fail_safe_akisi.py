@@ -62,7 +62,7 @@ def servis(monkeypatch):
     for ad in ("servis", "bekci", "ayarlar", "all_red"):
         monkeypatch.delitem(sys.modules, ad, raising=False)
     monkeypatch.setitem(sys.modules, "sumo_rl", types.SimpleNamespace(SumoEnvironment=SahteKavsak))
-    monkeypatch.setitem(sys.modules, "stable_baselines3", types.SimpleNamespace(DQN=None, PPO=None))
+    monkeypatch.setitem(sys.modules, "stable_baselines3", types.SimpleNamespace(DQN=None))
     monkeypatch.setitem(sys.modules, "compare", types.SimpleNamespace(calistir=None))
     monkeypatch.setattr(sys, "path", [str(SRC), *sys.path])
     modul = importlib.import_module("servis")
