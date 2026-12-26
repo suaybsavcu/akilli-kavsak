@@ -57,7 +57,7 @@ export default function CanliKavsakSayfasi() {
               </div>
               <div>
                 <dt>{c.kontrol}</dt>
-                <dd className={yedek ? "kontrol-yedek" : undefined}>{yedek ? c.kontrolYedek : m.ortak.yapayZeka}</dd>
+                <dd className={yedek ? "kontrol-yedek" : undefined}>{yedek ? c.kontrolYedek : c.kontrolAkilli}</dd>
               </div>
               <div>
                 <dt>{c.saat}</dt>
