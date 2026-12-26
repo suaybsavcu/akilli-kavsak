@@ -54,7 +54,7 @@ bekci.insan_onayi()   # K6 kilidini açar, yalnızca bir insan çağırmalı
 
 ## Bilinen eksikler
 
-- **Bekçi sürekli hata verirse kavşak donuyor.** Tek bir hatada sorun yok. Hata her adımda tekrarlanırsa bekçi sabit programa geçmek yerine o anki yeşili sürdürüyor, diğer yön hiç yeşil almıyor. Test: `test_bekci_surekli_hata_verirse_de_iki_yon_yesil_alir`.
+- **Şu anki faz okunamazsa bekçi yedeğe geçmiyor.** `simdiki_faz` her adımda geçersiz gelir (örneğin `None`) ama AI sağlam çalışırsa K5 hep aynı yönü seçiyor, diğer yön hiç yeşil almıyor ve `kaynak` `"ai"` kalıyor. Simülasyonda faz hep okunuyor, bu durum sahada önemli.
 - `insan_onayi()` için API ucu yok. K6 kilidi şimdilik yalnızca simülasyon yeniden başlatılınca açılır.
 
 ## Test planı (issue #13)
