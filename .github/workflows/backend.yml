@@ -53,5 +53,7 @@ jobs:
       - run: pip install pip-audit
       # Bilinen bir acigi olan paket varsa adim kirmizi olur.
       - run: pip-audit -r requirements.txt -r requirements-dev.txt
+      # Docker imajina giren tam liste
+      - run: pip-audit --require-hashes --disable-pip -r requirements.lock
 
   # Frontend bagimlilik taramasi: .github/workflows/frontend.yml
