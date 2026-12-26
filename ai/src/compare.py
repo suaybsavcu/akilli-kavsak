@@ -13,18 +13,22 @@ from stable_baselines3 import DQN
 from ayarlar import ORTAM, yol
 
 
-def calistir(ad, model=None, route_file=None, ek_dosya=None, tohum=42):
+def calistir(ad, model=None, route_file=None, ek_dosya=None, tohum=42, karar_sn=10):
     """route_file verilmezse ayarlar.py'deki varsayilan trafik kullanilir."""
     trafik = yol(route_file) if route_file else ORTAM["route_file"]
-    ayarlar = {**ORTAM, "route_file": trafik}
+    ayarlar = {**ORTAM, "route_file": trafik, "delta_time": karar_sn}
     # Her calismaya ayri dosya adi: ayni senaryo ayni anda iki kere calisirsa karismasin
     trip = yol("results", f"{ad}_{uuid.uuid4().hex}_trip.xml")   # sonuc dosyasinin tam yolu
     # sumo-rl bu ek komutu bosluklardan boluyor: "kurt adam" gibi bosluklu klasor adi bozulur.
     # O yuzden SUMO'ya su anki klasore gore kisa (goreli) yolu veriyoruz.
     komut = f"--tripinfo-output {os.path.relpath(trip)}"
+    # Varsayilan tripinfo yalnizca bitiren araclari yazar: kirmizida mahsur kalan sayilmaz
+    komut += " --tripinfo-output.write-unfinished --tripinfo-output.write-undeparted"
     if ek_dosya:   # ornek: data/aktue.add.xml (sensorlu isik programi)
         komut += f" --additional-files {os.path.relpath(yol(ek_dosya))}"
-    env = SumoEnvironment(**ayarlar, sumo_seed=tohum, fixed_ts=(model is None),
+    # add_*_info kapali: sonucu etkilemez, simulasyonu hizlandirir
+    env = SumoEnvironment(**ayarlar, add_system_info=False, add_per_agent_info=False,
+                          sumo_seed=tohum, fixed_ts=(model is None),
                           additional_sumo_cmd=komut)
     obs, _ = env.reset()
     if hasattr(model, "baglan"):   # Max Pressure seritleri kendisi sayar
@@ -37,9 +41,16 @@ def calistir(ad, model=None, route_file=None, ek_dosya=None, tohum=42):
     env.close()
     araclar = ET.parse(trip).getroot().findall("tripinfo")
     os.remove(trip)   # sonucu okuduk, gecici dosyaya gerek kalmadi
-    bekleme = [float(a.get("waitingTime")) for a in araclar]
-    sure = [float(a.get("duration")) for a in araclar]
-    return bekleme, sum(bekleme) / len(bekleme), sum(sure) / len(sure), len(araclar)
+
+    def oku(arac, alan):   # hic yola cikamayan aracta alan -1 olabilir
+        return max(float(arac.get(alan)), 0)
+
+    # Aga giremeden bekleyen arac da bekliyordur: giris gecikmesi (departDelay) dahil
+    bekleme = [oku(a, "waitingTime") + oku(a, "departDelay") for a in araclar]
+    sure = [oku(a, "duration") + oku(a, "departDelay") for a in araclar]
+    gecen = sum(float(a.get("arrival")) >= 0 for a in araclar)
+    return bekleme, sum(bekleme) / len(bekleme), sum(sure) / len(sure), gecen
+
 
 if __name__ == "__main__":
     sabit_b, sabit_ort, sabit_sure, sabit_n = calistir("sabit")
