@@ -4,7 +4,7 @@ Pekiştirmeli öğrenme (reinforcement learning) ile trafik ışığı süresini
 
 Bir **Happy Hacking Space** topluluk projesidir.
 
-> **EN:** Reinforcement-learning traffic signal controller (SUMO + DQN) for a Diyarbakır intersection. In simulation it cuts average waiting time per vehicle by ~57% versus a fixed-time signal. A Happy Hacking Space community project.
+> **EN:** Reinforcement-learning traffic signal controller (SUMO + DQN) for a Diyarbakır intersection. In simulation it cuts average waiting time per vehicle by ~69% versus SUMO's default fixed-time signal (42 s green), but it does not yet beat a well-tuned short-cycle fixed program. A Happy Hacking Space community project.
 
 🌐 **Tanıtım sitesi:** https://suaybsavcu.github.io/akilli-kavsak/
 
@@ -12,13 +12,25 @@ Bir **Happy Hacking Space** topluluk projesidir.
 
 ## Sonuç (simülasyon)
 
-| | Sabit süreli ışık | Yapay zekâ (DQN) | Fark |
+| | Sabit süreli ışık (42 sn yeşil) | Yapay zekâ (DQN) | Fark |
 |---|---|---|---|
-| Araç başı ortalama bekleme | 52.1 sn | **22.5 sn** | **−%56.8** |
-| Ortalama yolculuk süresi | 106.6 sn | **74.8 sn** | **−%29.8** |
+| Araç başı ortalama bekleme | 77.2 sn | **23.9 sn** | **−%69.1** |
+| Ortalama yolculuk süresi | 135.8 sn | **76.2 sn** | **−%43.9** |
 | 1 saatte kavşaktan geçen araç | 2120 | **2189** | **+69 araç** |
 
-Her iki taraf da **aynı trafikle** (aynı rastgelelik tohumu) çalıştırıldı. Ölçü, SUMO'nun her araç için kaydettiği yolculuk bilgisidir (`tripinfo`).
+Her iki taraf da **aynı trafikle** (aynı rastgelelik tohumu) çalıştırıldı. Ölçü, SUMO'nun her araç için kaydettiği yolculuk bilgisidir (`tripinfo`). Bir saatin sonunda hâlâ yolda olan ve kuyruk yüzünden kavşağa hiç giremeyen araçlar da hesaba dahildir.
+
+**Bu tablo nasıl okunmalı?**
+
+- **Model, iyi ayarlanmış kısa döngülü sabit programı henüz geçemiyor.** Trafiğe hiç bakmadan her 15 saniyede bir yön değiştiren program ("kör 15 sn") dört senaryonun dördünde de daha az bekletiyor:
+
+  | Ortalama bekleme (3 denemenin ortalaması) | Varsayılan | Sabah pik | Akşam pik | Gece |
+  |---|---|---|---|---|
+  | Kör 15 sn | **6.5 sn** | **38.3 sn** | **32.8 sn** | **3.4 sn** |
+  | Yapay zekâ (DQN) | 24.2 sn | 97.5 sn | 82.8 sn | 12.5 sn |
+
+  Bütün yöntemler: [ai/results/kiyas_tablosu.md](ai/results/kiyas_tablosu.md)
+- **Fark, eskiden burada yazandan büyük; sebebi modelin iyileşmesi değil, ölçümün düzelmesidir.** Model aynı model. Eski ölçüm yalnızca yolculuğunu bitiren araçları sayıyor, sabit ışıkta mahsur kalanları görmüyordu ([#58](https://github.com/suaybsavcu/akilli-kavsak/pull/58)). Eski ve yeni sayılar birbiriyle kıyaslanamaz.
 
 ![Kıyaslama](ai/results/karsilastirma.png)
 
@@ -88,13 +100,13 @@ Backend ve frontend kurulumu kendi klasörlerindeki README dosyalarında. İkisi
 - Bu bir **simülasyon** sonucudur, sahada ölçülmemiştir.
 - Kavşak **sadeleştirilmiş** bir modeldir. Gerçek kavşak OpenStreetMap'te çok parçalı (göbekli) çizildiği için tek ışıklı kavşak olarak doğrudan kurulamadı.
 - Trafik sayıları **varsayımdır**. Gerçek sayım verisiyle kalibre edilmesi gerekir.
-- Karşılaştırılan sabit program SUMO'nun varsayılanıdır (yönlere eşit süre). İyi ayarlanmış bir sahadaki programa karşı fark daha küçük olabilir.
+- Sonuç tablosundaki sabit program SUMO'nun varsayılanıdır (yönlere eşit süre, 42 sn yeşil). İyi ayarlanmış kısa döngülü sabit program (kör 15 sn) modelden daha iyi sonuç veriyor; model onu henüz geçemedi.
 
 ---
 
 ## Yol haritası
 
-- [x] **Faz 1:** Tek kavşak simülasyon prototipi (DQN, −%56.8 bekleme)
+- [x] **Faz 1:** Tek kavşak simülasyon prototipi (DQN, 42 sn'lik sabit programa göre −%69.1 bekleme)
 - [ ] **Faz 2:** Klasik akıllı yöntemlerle kıyas (Max Pressure, aktüe sinyal), farklı trafik senaryoları (sabah/akşam pik, gece) + API ve web paneli
 - [ ] **Faz 3:** Gerçek kavşak geometrisi ve gerçek sayım verisiyle kalibrasyon + güvenlik denetimi
 - [ ] **Faz 4:** Kamera görüntüsünden araç sayımı (YOLO) ve arızalı sinyal alarmı
