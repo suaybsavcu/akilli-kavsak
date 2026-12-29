@@ -62,7 +62,7 @@ const tr = {
     dahaAz: "daha az",
     dahaFazla: "daha fazla",
     dipnot:
-      "Bekleme: aracın kırmızıda ya da kuyrukta durduğu süre. Yolculuk: araç ağa girdiğinden çıkana kadar geçen süre.",
+      "Bekleme: aracın kırmızıda, kuyrukta ya da kavşağa girmek için beklediği süre. Yolculuk: aracın yola çıkması gereken andan ağdan çıkana ya da simülasyon bitene kadar geçen süre.",
     grafik: "Grafik",
     yukleniyor: "Sonuçlar yükleniyor",
     yontemBaslik: "Nasıl ölçüldü?",
@@ -73,7 +73,8 @@ const tr = {
       "Simülasyon 1 saat (3600 sn) sürdü. Kavşağa saatte yaklaşık 2240 araç geliyor; sabah ve akşam pikte 2680, gece 620.",
       "Yapay zekâ bir DQN ajanı. Her 10 saniyede hangi yönün yeşil yanacağını seçiyor; yeşil en az 10 sn, sarı 3 sn.",
       "İki koşu aynı rastgelelik tohumuyla çalıştı, yani kavşağa aynı araçlar aynı anda geldi.",
-      "Süreler, SUMO'nun her araç için tuttuğu yolculuk kaydından (tripinfo) hesaplandı.",
+      "Süreler, SUMO'nun her araç için tuttuğu yolculuk kaydından (tripinfo) hesaplandı. Yolda kalan ve kavşağa giremeyen araçlar da dahil.",
+      "Sabit program 42 sn yeşil yakar. Yapay zekâ, iyi ayarlanmış kısa döngülü sabit programı (her 15 sn'de bir yön değiştiren) henüz geçemedi.",
     ],
   },
   canli: {
@@ -209,7 +210,7 @@ const en: Metinler = {
     dahaAz: "less",
     dahaFazla: "more",
     dipnot:
-      "Wait: time a vehicle stands at a red light or in a queue. Travel: time from entering the network to leaving it.",
+      "Wait: time a vehicle stands at a red light, in a queue, or waiting to enter. Travel: time from its scheduled departure until it leaves the network or the simulation ends.",
     grafik: "Chart",
     yukleniyor: "Loading results",
     yontemBaslik: "How was it measured?",
@@ -220,7 +221,8 @@ const en: Metinler = {
       "The simulation ran for 1 hour (3600 s). About 2,240 vehicles arrive per hour; 2,680 in the morning and evening peaks, 620 at night.",
       "The AI is a DQN agent. Every 10 seconds it picks which direction gets green; green lasts at least 10 s, yellow 3 s.",
       "Both runs used the same random seed, so the same vehicles arrived at the same moments.",
-      "Times come from the trip record SUMO keeps for every vehicle (tripinfo).",
+      "Times come from the trip record SUMO keeps for every vehicle (tripinfo), including vehicles still on the road or unable to enter.",
+      "The fixed program gives 42 s of green. The AI does not yet beat a well-tuned short-cycle fixed program (switching direction every 15 s).",
     ],
   },
   canli: {

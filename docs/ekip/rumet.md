@@ -25,7 +25,7 @@ Trafik ışığı **kritik altyapıdır**. Rumet'in işi hem backend'in güvenli
 - [x] Fail-safe testi: AI cevap vermezse / kural dışı karar verirse sabit programa dönüyor mu (bekçiyi Şuayb yazar, Rumet dışarıdan test eder; `ai/` koduna dokunmaz)
 
 ### Sprint 3 — Paketleme
-- [ ] `backend/Dockerfile` + kökte `docker-compose.yml` (backend + frontend), CommunityHub'daki gibi — *dosyalar hazır; Yakup'un `main.py`'sini bekliyor (#11)*
+- [x] `backend/Dockerfile` + kökte `docker-compose.yml` (backend + frontend), CommunityHub'daki gibi
 - [x] GitHub Actions: her PR'da `pytest` + `pip-audit` + `npm audit`
 - [x] `security/THREAT_MODEL.md`: kısa tehdit modeli. En az: sahte sayım verisi, API'ye yetkisiz erişim, DoS, sinyal bağlantısının ele geçirilmesi
 

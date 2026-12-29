@@ -46,7 +46,7 @@ Senaryo sayfası simülasyon başlatmak için API anahtarı ister. Anahtar panel
 
 ## Dil (Türkçe / İngilizce)
 
-Üst bardaki **EN / TR** düğmesi dili değiştirir; seçim tarayıcıda hatırlanır (`localStorage`), ilk açılış Türkçedir. Sayılar da dile göre biçimlenir (`52,1 sn · %56,8` ↔ `52.1 s · 56.8%`).
+Üst bardaki **EN / TR** düğmesi dili değiştirir; seçim tarayıcıda hatırlanır (`localStorage`), ilk açılış Türkçedir. Sayılar da dile göre biçimlenir (`77,2 sn · %69,1` ↔ `77.2 s · 69.1%`).
 
 Bütün metinler `lib/metinler.ts` içinde, iki dil yan yana. Yeni bir metin eklerken ikisine de yazın: İngilizce nesne Türkçenin tipini taşıdığı için biri eksik kalırsa `npm run build` hata verir. Sayfada `const { m, dil } = useDil()` ile kullanılır (`lib/dil.ts`).
 
