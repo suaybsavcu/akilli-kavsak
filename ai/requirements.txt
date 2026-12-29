@@ -1,3 +1,12 @@
-sumo-rl
-stable-baselines3
-matplotlib
+# Birlikte denenmis surumler (SUMO 1.29 ve models/dqn_kavsak.zip ile). Python 3.12+ ister.
+# Yukseltirken compare.py'yi yeniden calistirip sonucu results/ ile karsilastirin.
+# backend/requirements-ai-test.txt'deki surumlerle ayni kalmali: CI onlari dener.
+sumo-rl==1.4.5
+stable-baselines3==2.9.2
+matplotlib==3.11.2
+torch==2.16.0
+gymnasium==1.4.0
+numpy==2.5.5
+# SUMO'nun Python baglantilari
+traci==1.29.0
+sumolib==1.29.0
