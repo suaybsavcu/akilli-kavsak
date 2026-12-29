@@ -155,7 +155,7 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılacak
 | | ✅ Docker imajı `requirements.lock`'tan kurulur: dolaylı paketler de sabit, indirilen her dosyanın özeti (hash) denetlenir. |
 | | ✅ Actions etiketle değil commit SHA ile sabitlendi. |
 | | ✅ CodeQL statik analizi her PR'da ve haftalık çalışır (Python + iş akışı dosyaları). |
-| **Açık kalan** | 🟡 `ai/requirements.txt`'de sürüm yazmıyor (Şuayb). |
+| **Açık kalan** | 🟡 `ai/requirements.txt` sürümleri sabitliyor, ama bazı dolaylı paketler (`pandas` gibi) sabit değil ve dosya özeti (hash) denetlenmiyor. |
 
 ### T9. Kişisel veri (KVKK): I
 
