@@ -43,7 +43,13 @@ class Bekci:
                 return self._yedek(simdiki_faz, fazda_gecen_sn), "sabit_yedek"
             if not math.isfinite(fazda_gecen_sn):
                 raise ValueError("fazda_gecen_sn gecersiz")
-            return self._sure_kurallari(onerilen_faz, simdiki_faz, fazda_gecen_sn, zaman_sn), "ai"
+            if simdiki_faz not in FAZLAR:   # hangi yon yesil bilinmeden K1 ve K5 uygulanamaz
+                raise ValueError("simdiki_faz okunamadi")
+            faz = self._sure_kurallari(onerilen_faz, simdiki_faz, fazda_gecen_sn, zaman_sn)
+            # Faz sonradan okunamazsa sabit program buradan devam eder
+            self.suresiz_adim = self.suresiz_adim + 1 if faz == self.yedek_faz else 0
+            self.yedek_faz = faz
+            return faz, "ai"
         except Exception:
             # Bekcinin kendisi hata verse bile sonuc sabit programdir
             self.neden = "bekci hatasi"
