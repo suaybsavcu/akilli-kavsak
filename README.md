@@ -78,7 +78,7 @@ akilli-kavsak/
 
 ## Kurulum ve çalıştırma (AI kısmı)
 
-**Gereksinimler:** Python 3.10+ ve [SUMO](https://sumo.dlr.de/docs/Downloads.php). Windows'ta `.msi` kurulumu yeterli. `SUMO_HOME` ortam değişkeni tanımlı olmalı.
+**Gereksinimler:** Python 3.12+ ve [SUMO](https://sumo.dlr.de/docs/Downloads.php). Windows'ta `.msi` kurulumu yeterli. `SUMO_HOME` ortam değişkeni tanımlı olmalı.
 
 ```bash
 cd ai
