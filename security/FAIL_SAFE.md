@@ -54,7 +54,6 @@ bekci.insan_onayi()   # K6 kilidini açar, yalnızca bir insan çağırmalı
 
 ## Bilinen eksikler
 
-- **Şu anki faz okunamazsa bekçi yedeğe geçmiyor.** `simdiki_faz` her adımda geçersiz gelir (örneğin `None`) ama AI sağlam çalışırsa K5 hep aynı yönü seçiyor, diğer yön hiç yeşil almıyor ve `kaynak` `"ai"` kalıyor. Simülasyonda faz hep okunuyor, bu durum sahada önemli.
 - `insan_onayi()` için API ucu yok. K6 kilidi şimdilik yalnızca simülasyon yeniden başlatılınca açılır.
 
 ## Test planı (issue #13)

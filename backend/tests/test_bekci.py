@@ -201,8 +201,6 @@ def test_bekci_surekli_hata_verirse_de_iki_yon_yesil_alir():
     assert gorulen == {DB, KG}
 
 
-@pytest.mark.xfail(strict=True, reason="Bilinen eksik: simdiki faz okunamayinca K5 hep ilk yonu seciyor ve "
-                                      "bekci yedege gecmiyor. ai/src/bekci.py duzelince bu isaret kaldirilir.")
 def test_simdiki_faz_okunamazsa_da_iki_yon_yesil_alir():
     """Sahada sinyalin durumu okunamayabilir. AI saglam olsa bile hicbir yon surekli kirmizi kalmamali."""
     bekci, faz, gecen, son_yesil = b.Bekci(), DB, 0, {DB: 0, KG: 0}
