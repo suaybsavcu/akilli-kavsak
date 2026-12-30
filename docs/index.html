@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akıllı Kavşak Diyarbakır: yapay zekâ ile trafik ışığı</title>
-<meta name="description" content="Pekiştirmeli öğrenme ile trafik ışığını anlık trafiğe göre yöneten yapay zekâ. Simülasyonda araç başı bekleme süresi, 42 sn'lik sabit programa göre %69,1 azaldı.">
+<title>Akıllı Kavşak Diyarbakır: kuyruğa bakan trafik ışığı</title>
+<meta name="description" content="Trafik ışığını anlık kuyruğa göre yöneten sistem. Simülasyonda araç başı bekleme süresi, 42 sn'lik sabit programa göre %89,9 azaldı.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -83,7 +83,8 @@
   .olcum h3 { font-size: 1.1rem; font-weight: 800; margin: 0 0 .9rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
   .olcum h3 span { color: var(--yesil); }
   .cubuk { display: grid; grid-template-columns: 9.5rem 1fr; align-items: center; gap: .75rem; margin-bottom: .5rem; font-size: .95rem; }
-  .cubuk .ray { background: var(--beton-koyu); height: 2.1rem; border-radius: 4px; overflow: hidden; }
+  .cubuk .ray { background: var(--beton-koyu); height: 2.1rem; border-radius: 4px; overflow: hidden; display: flex; align-items: center; }
+  .cubuk .deger { padding-left: .6rem; font-weight: 800; }
   .cubuk .dolgu { height: 100%; display: flex; align-items: center; justify-content: flex-end; padding-right: .6rem; font-weight: 800; color: #fff; border-radius: 4px; }
   .dolgu.sabit { background: var(--kirmizi); }
   .dolgu.ai { background: var(--yesil); }
@@ -152,14 +153,14 @@
   <div class="kap">
     <div>
       <h1>Kırmızıda boşuna bekleyen araç kalmasın.</h1>
-      <p class="giris">Diyarbakır kavşakları için, ışık süresini anlık trafiğe göre kendisi ayarlayan bir yapay zekâ. Simülasyonda araç başı bekleme süresini 42 sn'lik sabit programa göre %69,1 azalttı; iyi ayarlanmış kısa döngülü sabit programı ise henüz geçemedi.</p>
+      <p class="giris">Diyarbakır kavşakları için, kuyruğu uzun olan yöne yeşil yakan bir trafik ışığı. Simülasyonda araç başı bekleme süresini 42 sn'lik sabit programa göre %89,9 azalttı. İyi ayarlanmış kısa döngülü programla ise aynı trafikte başa baş.</p>
       <div class="butonlar">
         <a class="buton dolu" href="#sonuc">Sonuçları gör</a>
         <a class="buton" href="https://github.com/suaybsavcu/akilli-kavsak">Kodu incele</a>
       </div>
     </div>
 
-    <div class="sahne" role="img" aria-label="Yan yana iki kavşak animasyonu: solda sabit süreli ışık, sağda trafiğe göre karar veren ışık. Aynı trafik akarken sağdaki kavşakta daha az araç bekliyor.">
+    <div class="sahne" role="img" aria-label="Yan yana iki kavşak animasyonu: solda sabit süreli ışık, sağda kuyruğa göre karar veren ışık. Aynı trafik akarken sağdaki kavşakta daha az araç bekliyor.">
       <div class="sahne-ust">
         <div class="panel">
           <h2><span class="nokta" style="background:var(--kirmizi)"></span>Sabit süreli ışık</h2>
@@ -167,7 +168,7 @@
           <div class="sayac"><span>Ortalama bekleyen araç</span><b id="s-sabit">0</b></div>
         </div>
         <div class="panel">
-          <h2><span class="nokta" style="background:var(--yesil)"></span>Yapay zekâ</h2>
+          <h2><span class="nokta" style="background:var(--yesil)"></span>Max Pressure</h2>
           <canvas id="c-akilli" width="320" height="320"></canvas>
           <div class="sayac"><span>Ortalama bekleyen araç</span><b id="s-akilli">0</b></div>
         </div>
@@ -186,28 +187,28 @@
   <div class="kap">
     <div class="metin">
       <h2 class="baslik">Aynı trafik, iki farklı ışık</h2>
-      <p class="soluk">Bir saatlik trafik, SUMO simülatöründe iki kez oynatıldı: bir kez 42 sn yeşil yakan sabit süreli programla, bir kez yapay zekâyla. Araçlar, geliş saatleri ve yönleri birebir aynı.</p>
+      <p class="soluk">Bir saatlik trafik, SUMO simülatöründe iki kez oynatıldı: bir kez 42 sn yeşil yakan sabit süreli programla, bir kez canlı akışı da yöneten Max Pressure yöntemiyle. Araçlar, geliş saatleri ve yönleri birebir aynı.</p>
     </div>
 
     <div class="olcumler">
       <div class="olcum">
-        <h3>Araç başı ortalama bekleme <span>%69,1 daha az</span></h3>
+        <h3>Araç başı ortalama bekleme <span>%89,9 daha az</span></h3>
         <div class="cubuk"><span>Sabit süreli ışık</span><div class="ray"><div class="dolgu sabit" style="width:100%">77,2 sn</div></div></div>
-        <div class="cubuk"><span>Yapay zekâ</span><div class="ray"><div class="dolgu ai" style="width:31%">23,9 sn</div></div></div>
+        <div class="cubuk"><span>Max Pressure</span><div class="ray"><div class="dolgu ai" style="width:10.1%"></div><span class="deger">7,8 sn</span></div></div>
       </div>
       <div class="olcum">
-        <h3>Ortalama yolculuk süresi <span>%43,9 daha kısa</span></h3>
+        <h3>Ortalama yolculuk süresi <span>%61,0 daha kısa</span></h3>
         <div class="cubuk"><span>Sabit süreli ışık</span><div class="ray"><div class="dolgu sabit" style="width:100%">135,8 sn</div></div></div>
-        <div class="cubuk"><span>Yapay zekâ</span><div class="ray"><div class="dolgu ai" style="width:56.1%">76,2 sn</div></div></div>
+        <div class="cubuk"><span>Max Pressure</span><div class="ray"><div class="dolgu ai" style="width:39%">52,9 sn</div></div></div>
       </div>
       <div class="olcum">
-        <h3>Bir saatte kavşaktan geçen araç <span>69 araç daha fazla</span></h3>
-        <div class="cubuk"><span>Sabit süreli ışık</span><div class="ray"><div class="dolgu sabit" style="width:96.8%">2120</div></div></div>
-        <div class="cubuk"><span>Yapay zekâ</span><div class="ray"><div class="dolgu ai" style="width:100%">2189</div></div></div>
+        <h3>Bir saatte kavşaktan geçen araç <span>92 araç daha fazla</span></h3>
+        <div class="cubuk"><span>Sabit süreli ışık</span><div class="ray"><div class="dolgu sabit" style="width:95.8%">2120</div></div></div>
+        <div class="cubuk"><span>Max Pressure</span><div class="ray"><div class="dolgu ai" style="width:100%">2212</div></div></div>
       </div>
     </div>
 
-    <p class="kosul soluk metin">Kavşak modeli: iki yönlü ana bulvar (2 şerit) ve iki yan yol (1 şerit), saatte yaklaşık 2240 araç. Ölçü, simülatörün her araç için kaydettiği yolculuk kaydından hesaplandı; saatin sonunda hâlâ yolda olan ve kavşağa giremeyen araçlar da dahil. Bu sayfada daha önce daha küçük bir fark yazıyordu: model değişmedi, yalnızca yolculuğunu bitiren araçları sayan eski ölçüm düzeltildi.</p>
+    <p class="kosul soluk metin">Kavşak modeli: iki yönlü ana bulvar (2 şerit) ve iki yan yol (1 şerit), saatte yaklaşık 2240 araç. Ölçü, simülatörün her araç için kaydettiği yolculuk kaydından hesaplandı; saatin sonunda hâlâ yolda olan ve kavşağa giremeyen araçlar da dahil. Bu sayfada daha önce %69,1 yazıyordu: o sonuç, ilk yapay zekâ modelimiz DQN'indi. Işığı artık Max Pressure yönettiği için sayılar da onun.</p>
   </div>
 </section>
 
@@ -219,9 +220,9 @@
     </div>
     <ol class="adimlar">
       <li><h3>Kavşağın dijital ikizi</h3><p>Kavşak; şeritleri, yönleri ve gelen trafikle birlikte SUMO trafik simülatöründe kurulur.</p></li>
-      <li><h3>Deneyerek öğrenme</h3><p>Yapay zekâ binlerce sanal saat boyunca ışığı yönetir. Bekleme azaldıkça ödül alır, arttıkça ceza.</p></li>
-      <li><h3>Her 10 saniyede karar</h3><p>Hangi yönde kaç araç beklediğine bakar ve yeşili oraya verir. En az 10 sn yeşil ve 3 sn sarı kuralına uyar.</p></li>
-      <li><h3>Adil kıyas</h3><p>Eğitilen model, aynı trafikte sabit programla yarıştırılır ve sonuç araç araç ölçülür.</p></li>
+      <li><h3>Her 5 saniyede karar</h3><p>Max Pressure yöntemi her yönde duran araçları sayar ve kuyruğu uzun olan yöne yeşil yakılmasını önerir. Yapay zekâ değil, klasik bir yöntemdir.</p></li>
+      <li><h3>Bekçi denetimi</h3><p>Her öneri ışığa gitmeden denetlenir: en az 10 sn yeşil, en fazla 120 sn kırmızı. Yön değişirken 3 sn sarı, 1 sn her yön kırmızı yanar. Sorun olursa ışık sabit programa döner.</p></li>
+      <li><h3>Adil kıyas</h3><p>Yöntem, aynı trafikte sabit programla yarıştırılır ve sonuç araç araç ölçülür.</p></li>
     </ol>
   </div>
 </section>
@@ -236,7 +237,8 @@
       <li>Sonuç <b>simülasyondan</b> geliyor, sahada henüz ölçülmedi.</li>
       <li>Kavşak <b>sadeleştirilmiş</b> bir model. Gerçek kavşağın haritası çok parçalı olduğu için birebir kurulamadı.</li>
       <li>Trafik sayıları <b>varsayım</b>. Gerçek sayım verisiyle kalibre edilmesi gerekiyor.</li>
-      <li>Yukarıda kıyaslanan sabit program, simülatörün varsayılan ayarı (42 sn yeşil). Yapay zekâ, <b>iyi ayarlanmış kısa döngülü sabit programı henüz geçemedi</b>: trafiğe bakmadan her 15 saniyede bir yön değiştiren program ortalama 6,5 sn, yapay zekâ 24,2 sn bekletti (3 denemenin ortalaması). Sabah, akşam ve gece senaryolarında da sonuç aynı yönde. <a href="https://github.com/suaybsavcu/akilli-kavsak/blob/main/ai/results/kiyas_tablosu.md">Bütün yöntemlerin tablosu</a></li>
+      <li>Yukarıda kıyaslanan sabit program, simülatörün varsayılan ayarı (42 sn yeşil). <b>İyi ayarlanmış kısa döngülü program daha güçlü bir rakip</b>: trafiğe bakmadan her 15 saniyede bir yön değiştiren program aynı trafikte Max Pressure ile başa baş, ikisi de ortalama 7,6 sn bekletti (10 denemenin ortalaması). Max Pressure sabah (96,2'ye karşı 108,1 sn), akşam (80,1'e karşı 89,4 sn) ve gece (2,8'e karşı 3,8 sn) daha az bekletti.</li>
+      <li><b>Yapay zekâ ışığı yönetmiyor.</b> İki model eğittik, DQN ve PPO. Bu dört senaryonun hiçbirinde Max Pressure'ı geçemediler, PPO yalnızca üretilmiş trafiklerde öndeydi. İkisi de depoda deney olarak duruyor. <a href="https://github.com/suaybsavcu/akilli-kavsak/blob/main/ai/results/bekcili_kiyas.md">Bütün yöntemlerin tablosu</a></li>
     </ul>
   </div>
 </section>
@@ -250,9 +252,9 @@
       <p class="soluk">Simülasyondan sahaya, adım adım.</p>
     </div>
     <ol class="harita">
-      <li class="bitti"><span class="durum">Tamamlandı</span><h3>Tek kavşak prototipi</h3><p>Yapay zekâ, simülasyonda bekleme süresini 42 sn'lik sabit programa göre %69,1 azalttı.</p></li>
-      <li class="siradaki"><span class="durum">Sırada</span><h3>Klasik yöntemlerle kıyas</h3><p>Max Pressure ve trafiğe duyarlı (aktüe) sinyallere karşı test; sabah, akşam ve gece senaryoları.</p></li>
-      <li><h3>Gerçek kavşak ve gerçek veri</h3><p>Kavşağın gerçek geometrisi ve sayım verisiyle modelin kalibrasyonu.</p></li>
+      <li class="bitti"><span class="durum">Tamamlandı</span><h3>Tek kavşak prototipi</h3><p>İlk yapay zekâ modeli (DQN), simülasyonda bekleme süresini 42 sn'lik sabit programa göre %69,1 azalttı.</p></li>
+      <li class="bitti"><span class="durum">Tamamlandı</span><h3>Klasik yöntemlerle kıyas</h3><p>Max Pressure ve trafiğe duyarlı (aktüe) sinyallerle, dört trafik senaryosunda test edildi. Işığın yönetimi Max Pressure'a geçti.</p></li>
+      <li class="siradaki"><span class="durum">Sırada</span><h3>Gerçek kavşak ve gerçek veri</h3><p>Kavşağın gerçek geometrisi ve sayım verisiyle modelin kalibrasyonu.</p></li>
       <li><h3>Kamerayla araç sayımı ve arıza alarmı</h3><p>Görüntüden araç ve kuyruk tespiti; çalışmayan sinyal için anında uyarı.</p></li>
       <li><h3>Belediyeyle tek kavşakta pilot</h3><p>Seçilen bir kavşakta, mevcut sisteme paralel ve izlemeli deneme.</p></li>
       <li><h3>Ardışık kavşaklar</h3><p>Bir caddedeki ışıkların birlikte çalışması: yeşil dalga.</p></li>
