@@ -130,11 +130,12 @@ def _ai_sor(model, obs):
     return faz, time.monotonic() - basla
 
 
-def simulasyon_akisi(senaryo="varsayilan", model=None):
+def simulasyon_akisi(senaryo="varsayilan", model=None, bekci=None):
     """Max Pressure'in yonettigi simulasyonu adim adim calistirir (neden o: results/bekcili_kiyas.md).
     5 sn'de bir karar verir; mimari.md'deki WebSocket mesaji 10 sn'de bir yield edilir.
 
     Her karar once bekciden gecer (bekci.py). model: testte bozuk bir AI vermek icin.
+    bekci: backend insan onayini iletebilsin diye kendi bekcisini verir.
 
     Kullanim:
         for mesaj in simulasyon_akisi("varsayilan"):
@@ -144,7 +145,7 @@ def simulasyon_akisi(senaryo="varsayilan", model=None):
     # Tum yollar tam yol: hangi klasorden cagrilirsa cagrilsin calisir, klasor degistirmez
     ayarlar = {**ORTAM, "route_file": os.path.join(AI_DIR, SENARYOLAR[senaryo])}
     model = model or MaxPressure(sadece_duranlar=True)
-    bekci = Bekci()
+    bekci = bekci or Bekci()
     onceki_kaynak = "ai"
     env = AllRedKavsak(**ayarlar, sumo_seed=42)
     try:
