@@ -47,6 +47,8 @@ Tüm yollar `/api` altında. JSON döner.
 | WS | `/api/ws/kavsaklar/{id}` | Canlı durum: aktif faz, şerit kuyrukları | Yok (salt okunur) | Yakup |
 | POST | `/api/simulasyonlar` | Yeni simülasyon başlat (senaryo seçerek) | **API anahtarı** | Rumet |
 | GET | `/api/simulasyonlar/{run_id}` | Çalışmanın durumu ve sonucu | Yok | Rumet |
+| GET | `/api/kavsaklar/{id}/bekci` | Bekçi kilitli mi, insan onayı bekliyor mu | Yok | Rumet |
+| POST | `/api/kavsaklar/{id}/bekci/onay` | Bekçinin kilidini aç (insan onayı) | **API anahtarı** | Rumet |
 
 API anahtarı istek başlığında gönderilir: `X-API-Key: ...`
 
@@ -157,13 +159,19 @@ Bütün izleyiciler aynı simülasyonu (`varsayilan`) görür; simülasyon bitin
 
 `kaynak` alanı `ai` ya da `sabit_yedek` olur (`ai`: kararı bekçinin denetlediği yöntem veriyor, şu an Max Pressure). Panel, fail-safe devreye girdiğinde bunu kırmızı uyarı olarak gösterir.
 
+### Örnek: bekçi durumu ve insan onayı
+
+`GET /api/kavsaklar/1/bekci` → `{"kilitli": true}`. Bekçi 5 dakikada 3 kural ihlali görürse kilitlenir; ışığı sabit program yönetir ve kontrol kendiliğinden geri dönmez.
+
+`POST /api/kavsaklar/1/bekci/onay` (gövdesiz, `X-API-Key` ile) → `202` ve `{"durum": "iletildi"}`. Kilit, simülasyonun sıradaki adımında açılır. Bekçi kilitli değilse cevap `409` olur. Canlı yayını olmayan kavşakta iki uç da `404` döner.
+
 ### AI tarafının backend'e verdiği arayüz
 
 Şuayb `ai/src/servis.py` içinde şu iki fonksiyonu sağlar; backend (Yakup ve Rumet) bunları çağırır:
 
 ```python
 def ozet_hesapla(senaryo: str) -> dict: ...         # yukarıdaki /ozet JSON'unu döner
-def simulasyon_akisi(senaryo: str) -> Iterator[dict]: ...  # her adımda WebSocket mesajını üretir
+def simulasyon_akisi(senaryo: str, bekci: Bekci | None = None) -> Iterator[dict]: ...  # her adımda WebSocket mesajını üretir
 ```
 
 Senaryo adları: `varsayilan`, `sabah_pik`, `aksam_pik`, `gece`.

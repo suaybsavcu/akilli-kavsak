@@ -18,12 +18,12 @@ Bekçi basit olmalı. Az kod, makine öğrenmesi yok, yalnızca açık kurallar.
 
 ## Kurallar
 
-**Durum:** ✅ kodda var (`ai/src/bekci.py`; K2'yi sumo-rl uygular)
+**Durum:** ✅ kodda var (`ai/src/bekci.py`; K2'yi `all_red.py` ve sumo-rl uygular)
 
 | # | Kural | Değer | Bekçinin tepkisi | Durum |
 |---|---|---|---|---|
 | K1 | **En az yeşil süresi:** Bir faz bu süre dolmadan değiştirilemez. | 10 sn (`min_green`) | Öneri reddedilir, mevcut faz sürer | ✅ |
-| K2 | **Sarı süresi:** Yeşilden kırmızıya geçişte sarı her zaman tam süre yanar. | 3 sn (`yellow_time`) | Sarı kısaltılamaz | ✅ |
+| K2 | **Geçiş süresi:** Yeşilden kırmızıya geçişte sarı her zaman tam süre yanar, ardından bütün yönler kırmızı olur. | 3 sn sarı + 1 sn all-red (`ai/src/all_red.py`) | Sarı kısaltılamaz | ✅ |
 | K3 | **AI cevap süresi:** AI bu süre içinde karar vermezse ajan cevap vermiyor sayılır. | 15 sn | **Sabit programa geçilir** | ✅ |
 | K4 | **Geçerli faz:** Önerilen faz, kavşağın tanımlı fazlarından biri olmalı. Çelişkili yeşil olamaz (iki kesişen yöne aynı anda yeşil). | Kavşağın faz listesi | **Sabit programa geçilir** | ✅ |
 | K5 | **En fazla kırmızı süresi:** Hiçbir yön bu süreden uzun kırmızıda kalmaz, AI ne derse desin. Sahte sayım verisine (T3) karşı koruma sağlar. | 120 sn | Bekleyen yön zorla yeşile alınır | ✅ |
@@ -52,9 +52,21 @@ bekci.insan_onayi()   # K6 kilidini açar, yalnızca bir insan çağırmalı
 
 `kaynak`, `"ai"` ya da `"sabit_yedek"` olur. `simulasyon_akisi()` her kararı bekçiden geçirir ve `kaynak` değerini WebSocket mesajına yazar.
 
+## İnsan onayı (K6)
+
+Bekçi kilitlenince canlı yayın sabit programda kalır. Simülasyon baştan başlasa ya da bütün izleyiciler ayrılsa bile kilit açılmaz. Nedenini inceleyen kişi kilidi şöyle açar:
+
+```bash
+curl $U/api/kavsaklar/1/bekci                              # {"kilitli": true}
+curl -X POST $U/api/kavsaklar/1/bekci/onay -H "X-API-Key: $A"   # 202
+```
+
+Kilitlenme, onay (kim, hangi IP) ve kilidin açılması denetim loguna yazılır. Kilit yoksa onay `409` alır; yoksa K7'deki 5 dakikalık bekleme atlatılabilirdi.
+
 ## Bilinen eksikler
 
-- `insan_onayi()` için API ucu yok. K6 kilidi şimdilik yalnızca simülasyon yeniden başlatılınca açılır.
+- K6 kilidi bellekte durur: backend yeniden başlatılırsa açılır. Sahada kalıcı saklanmalı.
+- Tek tür API anahtarı var: simülasyon başlatabilen herkes insan onayı da verebilir. Sahada ayrı yetki olmalı (THREAT_MODEL T1).
 
 ## Test planı (issue #13)
 
