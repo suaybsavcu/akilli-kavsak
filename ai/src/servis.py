@@ -18,18 +18,20 @@ SRC_DIR = os.path.dirname(os.path.abspath(__file__))      # ai/src
 AI_DIR = os.path.dirname(SRC_DIR)                         # ai
 sys.path.insert(0, SRC_DIR)  # backend bizi disaridan import ederse compare/ayarlar bulunsun
 
-from sumo_rl import SumoEnvironment          # noqa: E402
 from stable_baselines3 import DQN            # noqa: E402
 
+from all_red import GECIS_SN, AllRedKavsak   # noqa: E402
 from ayarlar import ORTAM                    # noqa: E402
-from bekci import AI_CEVAP_SINIRI_SN, FAZLAR, SARI_SN, Bekci   # noqa: E402
+from bekci import AI_CEVAP_SINIRI_SN, FAZLAR, Bekci   # noqa: E402
 from compare import calistir                 # noqa: E402
+from max_pressure import MaxPressure         # noqa: E402
 
 log = logging.getLogger("bekci")
 
 KAVSAK_ID = 1
 KAVSAK_AD = "Diyarbakır - prototip kavşak"
-MODEL_YOLU = "models/dqn_kavsak"
+MODEL_YOLU = "models/dqn_kavsak"   # ozet_hesapla: kayitli kiyas sonuclari bu modelin
+MESAJ_ARALIGI_SN = 10   # mimari.md: panele 10 sn'de bir mesaj
 ISIK_ID = "merkez"
 
 # mimari.md'deki senaryo adlari -> trafik dosyasi (uretmek icin: python src/sade_kavsak.py)
@@ -127,8 +129,8 @@ def _ai_sor(model, obs):
 
 
 def simulasyon_akisi(senaryo="varsayilan", model=None):
-    """AI'nin yonettigi simulasyonu adim adim calistirir.
-    Her adimda (10 sn) mimari.md'deki WebSocket mesajini yield eder.
+    """Max Pressure'in yonettigi simulasyonu adim adim calistirir (neden o: results/bekcili_kiyas.md).
+    5 sn'de bir karar verir; mimari.md'deki WebSocket mesaji 10 sn'de bir yield edilir.
 
     Her karar once bekciden gecer (bekci.py). model: testte bozuk bir AI vermek icin.
 
@@ -139,32 +141,40 @@ def simulasyon_akisi(senaryo="varsayilan", model=None):
     _senaryo_kontrol(senaryo)
     # Tum yollar tam yol: hangi klasorden cagrilirsa cagrilsin calisir, klasor degistirmez
     ayarlar = {**ORTAM, "route_file": os.path.join(AI_DIR, SENARYOLAR[senaryo])}
-    model = model or DQN.load(os.path.join(AI_DIR, MODEL_YOLU))
+    model = model or MaxPressure(sadece_duranlar=True)
     bekci = Bekci()
     onceki_kaynak = "ai"
-    env = SumoEnvironment(**ayarlar, sumo_seed=42)
+    env = AllRedKavsak(**ayarlar, sumo_seed=42)
     try:
         obs, _ = env.reset()
+        if hasattr(model, "baglan"):   # Max Pressure seritleri kendisi sayar
+            model.baglan(env)
         bitti = False
+        mesaj_kaynagi = "ai"
         while not bitti:
             isik = env.traffic_signals[ISIK_ID]
             # AI kilitliyse bosuna sorma
             onerilen, sure = (None, None) if bekci.kilitli else _ai_sor(model, obs)
             faz, kaynak = bekci.denetle(
                 onerilen, FAZLAR[isik.green_phase],
-                isik.time_since_last_phase_change - SARI_SN, sure, env.sim_step)
+                isik.time_since_last_phase_change - GECIS_SN, sure, env.sim_step)
             if kaynak != onceki_kaynak:   # K8: her gecisi kaydet
                 log.warning("%d. sn: kontrol %s -> %s (%s)", env.sim_step, onceki_kaynak, kaynak,
                             bekci.neden if kaynak == "sabit_yedek" else "AI sorunsuz")
                 onceki_kaynak = kaynak
             obs, _, term, trunc, _ = env.step(FAZLAR.index(faz))
             bitti = term or trunc
+            if kaynak != "ai":   # iki mesaj arasindaki tek bir yedek karar bile panelde gorunsun
+                mesaj_kaynagi = kaynak
+            if env.sim_step % MESAJ_ARALIGI_SN and not bitti:
+                continue
             yield {
                 "zaman_sn": int(env.sim_step),
                 "aktif_faz": _aktif_faz(env.sumo),
-                "kaynak": kaynak,
+                "kaynak": mesaj_kaynagi,
                 "seritler": _seritler(env),
             }
+            mesaj_kaynagi = "ai"
     finally:
         env.close()
 

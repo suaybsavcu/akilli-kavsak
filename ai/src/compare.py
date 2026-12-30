@@ -13,8 +13,9 @@ from stable_baselines3 import DQN
 from ayarlar import ORTAM, yol
 
 
-def calistir(ad, model=None, route_file=None, ek_dosya=None, tohum=42, karar_sn=10):
-    """route_file verilmezse ayarlar.py'deki varsayilan trafik kullanilir."""
+def calistir(ad, model=None, route_file=None, ek_dosya=None, tohum=42, karar_sn=10, ortam=SumoEnvironment):
+    """route_file verilmezse ayarlar.py'deki varsayilan trafik kullanilir.
+    ortam: all-red'li olcum icin all_red.AllRedKavsak (karar araligi ve gecis suresi ondan gelir)."""
     trafik = yol(route_file) if route_file else ORTAM["route_file"]
     ayarlar = {**ORTAM, "route_file": trafik, "delta_time": karar_sn}
     # Her calismaya ayri dosya adi: ayni senaryo ayni anda iki kere calisirsa karismasin
@@ -27,9 +28,9 @@ def calistir(ad, model=None, route_file=None, ek_dosya=None, tohum=42, karar_sn=
     if ek_dosya:   # ornek: data/aktue.add.xml (sensorlu isik programi)
         komut += f" --additional-files {os.path.relpath(yol(ek_dosya))}"
     # add_*_info kapali: sonucu etkilemez, simulasyonu hizlandirir
-    env = SumoEnvironment(**ayarlar, add_system_info=False, add_per_agent_info=False,
-                          sumo_seed=tohum, fixed_ts=(model is None),
-                          additional_sumo_cmd=komut)
+    env = ortam(**ayarlar, add_system_info=False, add_per_agent_info=False,
+                sumo_seed=tohum, fixed_ts=(model is None),
+                additional_sumo_cmd=komut)
     obs, _ = env.reset()
     if hasattr(model, "baglan"):   # Max Pressure seritleri kendisi sayar
         model.baglan(env)

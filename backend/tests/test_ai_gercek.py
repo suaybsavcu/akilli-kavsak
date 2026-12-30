@@ -49,6 +49,23 @@ def _ilk_mesajlar(senaryo):
     return list(itertools.islice(servis.simulasyon_akisi(senaryo), 60)), "ai"
 
 
+def _isik_durumlari(senaryo):
+    """Canli akisin ilk 10 dakikasinda her saniyenin isik durumu."""
+    sys.path.insert(0, os.environ["TEST_AI_SRC"])
+    import servis
+
+    durumlar = []
+
+    class Izlenen(servis.AllRedKavsak):
+        def _sumo_step(self):
+            super()._sumo_step()
+            durumlar.append(self.sumo.trafficlight.getRedYellowGreenState(servis.ISIK_ID))
+
+    servis.AllRedKavsak = Izlenen
+    list(itertools.islice(servis.simulasyon_akisi(senaryo), 60))
+    return durumlar, "ai"
+
+
 def test_simulasyon_kayitli_sonucla_ayni(ai_kopyasi):
     """Model ya da simulasyon degisip results/ guncellenmezse panel eski sayilari gosterir."""
     sonuc, kaynak = calistirici.ayri_surecte_calistir("gece", ZAMAN_ASIMI_SN, _ozet)
@@ -68,3 +85,14 @@ def test_canli_akis_sozlesmeye_uyuyor(ai_kopyasi):
     assert {m["kaynak"] for m in mesajlar} == {"ai"}  # bekci saglam modeli devreden cikarmamali
     for serit in mesajlar[-1]["seritler"]:
         assert set(serit) == {"id", "kuyruk_arac", "bekleme_sn"}
+
+
+def test_yon_degisiminde_3_sn_sari_1_sn_all_red(ai_kopyasi):
+    """All-red'i biz ekliyoruz (all_red.py); sumo-rl guncellenince sessizce kaybolmamali."""
+    durumlar, _ = calistirici.ayri_surecte_calistir("varsayilan", ZAMAN_ASIMI_SN, _isik_durumlari)
+    turler = ["sari" if "y" in d else "yesil" if set(d) & set("Gg") else "kirmizi" for d in durumlar]
+    parcalar = [(tur, len(list(grup))) for tur, grup in itertools.groupby(turler)]
+    gecisler = [p for p in parcalar[:-1] if p[0] != "yesil"]   # son parca yarim kalmis olabilir
+    assert len(gecisler) >= 10
+    assert gecisler[::2] == [("sari", 3)] * len(gecisler[::2])
+    assert gecisler[1::2] == [("kirmizi", 1)] * len(gecisler[1::2])

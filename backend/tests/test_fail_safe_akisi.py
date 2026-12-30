@@ -21,6 +21,7 @@ class SahteKavsak:
     """sumo-rl ortaminin simulasyon_akisi'nin kullandigi kadari."""
 
     son = None
+    ADIM_SN = 10
 
     def __init__(self, **ayarlar):
         SahteKavsak.son = self
@@ -37,10 +38,10 @@ class SahteKavsak:
 
     def step(self, aksiyon):
         self.aksiyonlar.append(aksiyon)
-        self.isik.time_since_last_phase_change += 10
+        self.isik.time_since_last_phase_change += self.ADIM_SN
         if aksiyon != self.isik.green_phase:
             self.isik.green_phase, self.isik.time_since_last_phase_change = aksiyon, 10
-        self.sim_step += 10
+        self.sim_step += self.ADIM_SN
         return "gozlem", 0, False, self.sim_step >= 1200, {}
 
     def close(self):
@@ -58,7 +59,7 @@ class SahteAI:
 
 @pytest.fixture
 def servis(monkeypatch):
-    for ad in ("servis", "bekci", "ayarlar"):
+    for ad in ("servis", "bekci", "ayarlar", "all_red"):
         monkeypatch.delitem(sys.modules, ad, raising=False)
     monkeypatch.setitem(sys.modules, "sumo_rl", types.SimpleNamespace(SumoEnvironment=SahteKavsak))
     monkeypatch.setitem(sys.modules, "stable_baselines3", types.SimpleNamespace(DQN=None))
@@ -66,7 +67,7 @@ def servis(monkeypatch):
     monkeypatch.setattr(sys, "path", [str(SRC), *sys.path])
     modul = importlib.import_module("servis")
     yield modul
-    for ad in ("servis", "bekci", "ayarlar"):
+    for ad in ("servis", "bekci", "ayarlar", "all_red"):
         sys.modules.pop(ad, None)
 
 
@@ -116,6 +117,16 @@ def test_gecici_hatadan_sonra_ai_geri_doner_ve_loglanir(servis, caplog):
     assert len(kayitlar) == 2
     assert "ai -> sabit_yedek" in kayitlar[0] and "gecersiz faz" in kayitlar[0]
     assert "sabit_yedek -> ai" in kayitlar[1]
+
+
+def test_iki_mesaj_arasindaki_yedek_karar_gizlenmez(servis, monkeypatch):
+    """AI 5 sn'de bir karar verir, mesaj 10 sn'de bir gider: aradaki karar da mesajda gorunmeli."""
+    monkeypatch.setattr(SahteKavsak, "ADIM_SN", 5)
+    ai = SahteAI(lambda n: 9 if n == 1 else 0)   # yalnizca ilk karar (5. sn) bozuk
+    monkeypatch.setattr(servis.Bekci, "_ai_donebilir_mi", lambda self, zaman_sn: setattr(self, "yedekte", False))
+    mesajlar = list(servis.simulasyon_akisi(model=ai))
+    assert [m["zaman_sn"] for m in mesajlar] == list(range(10, 1201, 10))
+    assert [m["kaynak"] for m in mesajlar] == ["sabit_yedek"] + ["ai"] * 119
 
 
 def test_inat_eden_ai_diger_yonu_120_sn_bekletemez(servis):
