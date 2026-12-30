@@ -14,6 +14,10 @@ from datetime import datetime, timezone
 
 import kavsak_db
 
+# ai/src/servis.py'deki ozet_hesapla'nin olctugu yontem. Yontem degisirse burasi da degismeli:
+# baska yontemin eski olcumleri tabloda kalir ama /ozet'te gosterilmez.
+YONTEM = "max_pressure"
+
 SEMA = """
 CREATE TABLE IF NOT EXISTS olcumler (
     id              INTEGER PRIMARY KEY,
@@ -27,7 +31,8 @@ CREATE TABLE IF NOT EXISTS olcumler (
     ai_yolculuk     REAL    NOT NULL,
     ai_gecen        INTEGER NOT NULL,
     fark_bekleme    REAL    NOT NULL,
-    fark_yolculuk   REAL    NOT NULL
+    fark_yolculuk   REAL    NOT NULL,
+    yontem          TEXT    NOT NULL DEFAULT 'dqn'
 )
 """
 
@@ -38,6 +43,13 @@ def _baglan() -> sqlite3.Connection:
     baglanti = sqlite3.connect(yol)
     baglanti.row_factory = sqlite3.Row
     baglanti.execute(SEMA)
+    if "yontem" not in {s["name"] for s in baglanti.execute("PRAGMA table_info(olcumler)")}:
+        # Bu sutundan once acilmis tablo: icindeki butun olcumler DQN'indi
+        try:
+            baglanti.execute("ALTER TABLE olcumler ADD COLUMN yontem TEXT NOT NULL DEFAULT 'dqn'")
+        except sqlite3.OperationalError as hata:
+            if "duplicate column" not in str(hata):   # ayni anda baska bir istek ekledi
+                raise
     return baglanti
 
 
@@ -47,8 +59,8 @@ def kaydet(ozet: dict) -> None:
     with closing(_baglan()) as baglanti, baglanti:
         baglanti.execute(
             "INSERT INTO olcumler (kavsak_id, senaryo, zaman, sabit_bekleme, sabit_yolculuk, sabit_gecen,"
-            " ai_bekleme, ai_yolculuk, ai_gecen, fark_bekleme, fark_yolculuk)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " ai_bekleme, ai_yolculuk, ai_gecen, fark_bekleme, fark_yolculuk, yontem)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 ozet["kavsak_id"],
                 ozet["senaryo"],
@@ -61,16 +73,17 @@ def kaydet(ozet: dict) -> None:
                 ozet["ai"]["gecen_arac"],
                 ozet["fark_yuzde"]["bekleme"],
                 ozet["fark_yuzde"]["yolculuk"],
+                YONTEM,
             ),
         )
 
 
 def son_olcum(kavsak_id: int, senaryo: str) -> dict | None:
-    """En yeni olcum, /ozet JSON'u biciminde (``ad`` haric). Yoksa None."""
+    """Guncel yontemin en yeni olcumu, /ozet JSON'u biciminde (``ad`` haric). Yoksa None."""
     with closing(_baglan()) as baglanti:
         s = baglanti.execute(
-            "SELECT * FROM olcumler WHERE kavsak_id = ? AND senaryo = ? ORDER BY id DESC LIMIT 1",
-            (kavsak_id, senaryo),
+            "SELECT * FROM olcumler WHERE kavsak_id = ? AND senaryo = ? AND yontem = ? ORDER BY id DESC LIMIT 1",
+            (kavsak_id, senaryo, YONTEM),
         ).fetchone()
     if s is None:
         return None

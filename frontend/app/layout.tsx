@@ -14,7 +14,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Akıllı Kavşak paneli",
-  description: "Diyarbakır prototip kavşağında sabit süreli ışık ile yapay zekâ kontrolünün simülasyon sonuçları.",
+  description: "Diyarbakır prototip kavşağında sabit süreli ışık ile Max Pressure kontrolünün simülasyon sonuçları.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

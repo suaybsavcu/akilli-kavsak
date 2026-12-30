@@ -1,7 +1,7 @@
 """Backend'in (Yakup + Rumet) cagirdigi arayuz. Sozlesme: docs/ekip/mimari.md
 
 Iki fonksiyon:
-    ozet_hesapla(senaryo)      -> /api/kavsaklar/{id}/ozet JSON'u (sabit isik vs AI)
+    ozet_hesapla(senaryo)      -> /api/kavsaklar/{id}/ozet JSON'u (sabit isik vs Max Pressure)
     simulasyon_akisi(senaryo)  -> her 10 sn'de bir WebSocket mesaji (generator)
 
 Dene:  cd ai && python src/servis.py
@@ -18,8 +18,6 @@ SRC_DIR = os.path.dirname(os.path.abspath(__file__))      # ai/src
 AI_DIR = os.path.dirname(SRC_DIR)                         # ai
 sys.path.insert(0, SRC_DIR)  # backend bizi disaridan import ederse compare/ayarlar bulunsun
 
-from stable_baselines3 import DQN            # noqa: E402
-
 from all_red import GECIS_SN, AllRedKavsak   # noqa: E402
 from ayarlar import ORTAM                    # noqa: E402
 from bekci import AI_CEVAP_SINIRI_SN, FAZLAR, Bekci   # noqa: E402
@@ -30,7 +28,6 @@ log = logging.getLogger("bekci")
 
 KAVSAK_ID = 1
 KAVSAK_AD = "Diyarbakır - prototip kavşak"
-MODEL_YOLU = "models/dqn_kavsak"   # ozet_hesapla: kayitli kiyas sonuclari bu modelin
 MESAJ_ARALIGI_SN = 10   # mimari.md: panele 10 sn'de bir mesaj
 ISIK_ID = "merkez"
 
@@ -53,7 +50,10 @@ def _yuzde_fark(sabit, ai):
 
 
 def ozet_hesapla(senaryo="varsayilan", yeniden_hesapla=False):
-    """Sabit isik ile AI'yi ayni trafikte calistirir, mimari.md'deki /ozet JSON'unu dondurur.
+    """Sabit isik ile Max Pressure'i ayni trafikte calistirir, mimari.md'deki /ozet JSON'unu dondurur.
+
+    Max Pressure canli akistaki kurallarla calisir: bekci acik, 5 sn'de bir karar, 3 sn sari + 1 sn all-red.
+    Sonuc JSON'da "ai" adiyla durur; alan adi API sozlesmesinin parcasi oldugu icin degismedi.
 
     Simulasyon yavas oldugu icin sonuc results/ozet_<senaryo>.json dosyasina kaydedilir;
     sonraki cagrilar oradan okur. Yeniden calistirmak icin: yeniden_hesapla=True
@@ -64,11 +64,13 @@ def ozet_hesapla(senaryo="varsayilan", yeniden_hesapla=False):
         with open(dosya, encoding="utf-8") as f:
             return json.load(f)
 
-    # Ayni trafigi once sabit isikla, sonra yapay zekayla calistir
+    from bekcili_kiyas import Denetimli   # yalnizca burada gerekli, canli akis kullanmiyor
+
+    # Ayni trafigi once sabit isikla, sonra canli akistaki yontemle calistir
     trafik = SENARYOLAR[senaryo]
-    model = DQN.load(os.path.join(AI_DIR, MODEL_YOLU))
+    model = Denetimli(MaxPressure(sadece_duranlar=True), bekci_acik=True)
     _, sabit_ort, sabit_sure, sabit_n = calistir(f"sabit_{senaryo}", route_file=trafik)
-    _, ajan_ort, ajan_sure, ajan_n = calistir(f"ajan_{senaryo}", model, route_file=trafik)
+    _, ajan_ort, ajan_sure, ajan_n = calistir(f"ajan_{senaryo}", model, route_file=trafik, ortam=AllRedKavsak)
 
     ozet = {
         "kavsak_id": KAVSAK_ID,

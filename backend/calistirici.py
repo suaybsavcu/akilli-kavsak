@@ -42,8 +42,8 @@ def _sahte_ozet(senaryo: str) -> dict:
         "ad": "Diyarbakır - prototip kavşak",
         "senaryo": senaryo,
         "sabit": {"ort_bekleme_sn": 77.2, "ort_yolculuk_sn": 135.8, "gecen_arac": 2120},
-        "ai": {"ort_bekleme_sn": 23.9, "ort_yolculuk_sn": 76.2, "gecen_arac": 2189},
-        "fark_yuzde": {"bekleme": -69.1, "yolculuk": -43.9},
+        "ai": {"ort_bekleme_sn": 7.8, "ort_yolculuk_sn": 52.9, "gecen_arac": 2212},
+        "fark_yuzde": {"bekleme": -89.9, "yolculuk": -61.0},
     }
 
 

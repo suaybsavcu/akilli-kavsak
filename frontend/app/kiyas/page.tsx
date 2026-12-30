@@ -177,7 +177,7 @@ function Olcumler({ ozet }: { ozet: Ozet }) {
             <tr>
               <th scope="col">{k.olcu}</th>
               <th scope="col"><span className="uzun">{o.sabitIsik}</span><span className="kisa">{o.sabitKisa}</span></th>
-              <th scope="col">{o.yapayZeka}</th>
+              <th scope="col">{o.maxPressure}</th>
               <th scope="col">{k.fark}</th>
             </tr>
           </thead>
@@ -200,7 +200,7 @@ function Olcumler({ ozet }: { ozet: Ozet }) {
           <h2 id="sekil-baslik">{k.grafik}</h2>
           <ul className="lejant">
             <li><i style={{ background: "var(--seri-sabit)" }} aria-hidden />{o.sabitIsik}</li>
-            <li><i style={{ background: "var(--seri-ai)" }} aria-hidden />{o.yapayZeka}</li>
+            <li><i style={{ background: "var(--seri-ai)" }} aria-hidden />{o.maxPressure}</li>
           </ul>
         </div>
         <div className="paneller">
@@ -211,7 +211,7 @@ function Olcumler({ ozet }: { ozet: Ozet }) {
               birim={r.birim}
               seriler={[
                 { ad: o.sabitIsik, kisa: o.sabitKisa, deger: r.sabit, metin: s(r.sabit, r.basamak), renk: "var(--seri-sabit)" },
-                { ad: o.yapayZeka, kisa: o.yapayZeka, deger: r.ai, metin: s(r.ai, r.basamak), renk: "var(--seri-ai)" },
+                { ad: o.maxPressure, kisa: o.maxPressure, deger: r.ai, metin: s(r.ai, r.basamak), renk: "var(--seri-ai)" },
               ]}
             />
           ))}

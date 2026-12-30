@@ -7,6 +7,7 @@ const tr = {
     sabitIsik: "Sabit süreli ışık",
     sabitKisa: "Sabit",
     yapayZeka: "Yapay zekâ",
+    maxPressure: "Max Pressure",
     sn: "sn",
     arac: "araç",
     /** tek araç (İngilizcede tekil) */
@@ -31,9 +32,9 @@ const tr = {
   alt: { topluluk: "Happy Hacking Space topluluk projesi", kaynakKod: "Kaynak kod" },
   kiyas: {
     ustBilgi: "Simülasyon sonucu",
-    baslik: "Sabit süreli ışık ile yapay zekâ kıyası",
+    baslik: "Sabit süreli ışık ile Max Pressure kıyası",
     giris:
-      "Aynı kavşak, aynı trafik. Bir koşuda ışıklar sabit programla, diğerinde her 10 saniyede bir karar veren yapay zekâ ajanıyla yönetildi.",
+      "Aynı kavşak, aynı trafik. Bir koşuda ışıklar sabit programla, diğerinde kuyruğa bakıp her 5 saniyede bir karar veren Max Pressure yöntemiyle yönetildi.",
     kunyeKavsak: "Kavşak",
     kunyeSenaryo: "Senaryo",
     kunyeVeri: "Veri",
@@ -71,10 +72,10 @@ const tr = {
       " trafik simülatöründe kuruldu: iki yönlü, iki şeritli ana bulvar ve tek şeritli iki yan yol.",
     yontem: [
       "Simülasyon 1 saat (3600 sn) sürdü. Kavşağa saatte yaklaşık 2240 araç geliyor; sabah ve akşam pikte 2680, gece 620.",
-      "Yapay zekâ bir DQN ajanı. Her 10 saniyede hangi yönün yeşil yanacağını seçiyor; yeşil en az 10 sn, sarı 3 sn.",
+      "Max Pressure yapay zekâ değil, klasik bir yöntem: her 5 saniyede bir kuyruğu daha uzun olan yöne yeşil yakıyor. Yeşil en az 10 sn; yön değişirken 3 sn sarı, 1 sn bütün yönler kırmızı. Canlı kavşağı da aynı yöntem yönetiyor.",
       "İki koşu aynı rastgelelik tohumuyla çalıştı, yani kavşağa aynı araçlar aynı anda geldi.",
       "Süreler, SUMO'nun her araç için tuttuğu yolculuk kaydından (tripinfo) hesaplandı. Yolda kalan ve kavşağa giremeyen araçlar da dahil.",
-      "Sabit program 42 sn yeşil yakar. Yapay zekâ, iyi ayarlanmış kısa döngülü sabit programı (her 15 sn'de bir yön değiştiren) henüz geçemedi.",
+      "Sabit program 42 sn yeşil yakar. Her 15 sn'de bir yön değiştiren kısa döngülü sabit program ise daha güçlü bir rakip: 10 denemenin ortalamasında varsayılan trafikte Max Pressure ile başa baş, diğer üç senaryoda geride.",
     ],
   },
   canli: {
@@ -121,7 +122,7 @@ const tr = {
   senaryo: {
     baslik: "Senaryo çalıştır",
     giris:
-      "Bir trafik senaryosu seçin. Simülasyon sabit süreli ışıkla ve yapay zekâyla ayrı ayrı çalışır; bitince sonuç kıyas sayfasında açılır.",
+      "Bir trafik senaryosu seçin. Simülasyon sabit süreli ışıkla ve Max Pressure ile ayrı ayrı çalışır; bitince sonuç kıyas sayfasında açılır.",
     bagliDegil: "Panel henüz backend'e bağlı değil. Senaryo seçebilirsiniz, ama başlatmak için backend gerekir.",
     secim: "Senaryo",
     aciklama: {
@@ -158,6 +159,7 @@ const en: Metinler = {
     sabitIsik: "Fixed-time signal",
     sabitKisa: "Fixed",
     yapayZeka: "AI",
+    maxPressure: "Max Pressure",
     sn: "s",
     arac: "vehicles",
     aracTekil: "vehicle",
@@ -180,9 +182,9 @@ const en: Metinler = {
   alt: { topluluk: "A Happy Hacking Space community project", kaynakKod: "Source code" },
   kiyas: {
     ustBilgi: "Simulation result",
-    baslik: "Fixed-time signal vs. AI",
+    baslik: "Fixed-time signal vs. Max Pressure",
     giris:
-      "Same intersection, same traffic. In one run the lights followed a fixed program; in the other an AI agent chose every 10 seconds.",
+      "Same intersection, same traffic. In one run the lights followed a fixed program; in the other the Max Pressure method checked the queues and chose every 5 seconds.",
     kunyeKavsak: "Intersection",
     kunyeSenaryo: "Scenario",
     kunyeVeri: "Data",
@@ -220,10 +222,10 @@ const en: Metinler = {
       " traffic simulator: a two-way boulevard with two lanes each way and two single-lane side roads.",
     yontem: [
       "The simulation ran for 1 hour (3600 s). About 2,240 vehicles arrive per hour; 2,680 in the morning and evening peaks, 620 at night.",
-      "The AI is a DQN agent. Every 10 seconds it picks which direction gets green; green lasts at least 10 s, yellow 3 s.",
+      "Max Pressure is a classic method, not AI: every 5 seconds it gives green to the direction with the longer queue. Green lasts at least 10 s; a change takes 3 s of yellow and 1 s of all-red. The same method runs the live intersection.",
       "Both runs used the same random seed, so the same vehicles arrived at the same moments.",
       "Times come from the trip record SUMO keeps for every vehicle (tripinfo), including vehicles still on the road or unable to enter.",
-      "The fixed program gives 42 s of green. The AI does not yet beat a well-tuned short-cycle fixed program (switching direction every 15 s).",
+      "The fixed program gives 42 s of green. A short-cycle fixed program that switches direction every 15 s is a tougher rival: averaged over 10 runs it ties with Max Pressure in default traffic and falls behind in the other three scenarios.",
     ],
   },
   canli: {
@@ -269,7 +271,7 @@ const en: Metinler = {
   senaryo: {
     baslik: "Run a scenario",
     giris:
-      "Pick a traffic scenario. The simulation runs once with the fixed-time signal and once with the AI; when it finishes, the result opens on the comparison page.",
+      "Pick a traffic scenario. The simulation runs once with the fixed-time signal and once with Max Pressure; when it finishes, the result opens on the comparison page.",
     bagliDegil: "The panel is not connected to the backend yet. You can pick a scenario, but starting one needs the backend.",
     secim: "Scenario",
     aciklama: {
