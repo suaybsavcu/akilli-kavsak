@@ -81,7 +81,7 @@ const tr = {
     baslik: "Canlı kavşak",
     giris: "Işıkların o anki durumu ve her giriş şeridinde bekleyen araçlar. Veri 10 saniyede bir yenilenir.",
     yedekBaslik: "Fail-safe devrede.",
-    yedekMetin: "Yapay zekâ devre dışı; ışıklar sabit süreli programla çalışıyor.",
+    yedekMetin: "Akıllı kontrol devre dışı; ışıklar sabit süreli programla çalışıyor.",
     baglanamadi: (sn: number | null) =>
       `Backend'e bağlanılamadı${sn ? `, ${sn} sn sonra yeniden denenecek` : ""}. `,
     bagliDegil: "Panel henüz backend'in canlı ucuna bağlı değil. ",
@@ -92,6 +92,7 @@ const tr = {
     cizimAciklama: "Her dikdörtgen kuyrukta bekleyen bir araç. Köşelerdeki ışıklar o kolun sinyali.",
     isik: "Işık",
     kontrol: "Kontrol",
+    kontrolAkilli: "Max Pressure",
     kontrolYedek: "Sabit program (yedek)",
     saat: "Simülasyon saati",
     veri: "Veri",
@@ -229,7 +230,7 @@ const en: Metinler = {
     baslik: "Live intersection",
     giris: "Current state of the lights and the vehicles waiting in each approach lane. Updates every 10 seconds.",
     yedekBaslik: "Fail-safe active.",
-    yedekMetin: "The AI is off; the lights are running the fixed-time program.",
+    yedekMetin: "Smart control is off; the lights are running the fixed-time program.",
     baglanamadi: (sn: number | null) => `Could not connect to the backend${sn ? `; retrying in ${sn} s` : ""}. `,
     bagliDegil: "The panel is not connected to the backend's live feed yet. ",
     ornekAkis:
@@ -239,6 +240,7 @@ const en: Metinler = {
     cizimAciklama: "Each rectangle is a queued vehicle. The lights at the corners are each approach's signal.",
     isik: "Signal",
     kontrol: "Control",
+    kontrolAkilli: "Max Pressure",
     kontrolYedek: "Fixed program (fallback)",
     saat: "Simulation clock",
     veri: "Data",
