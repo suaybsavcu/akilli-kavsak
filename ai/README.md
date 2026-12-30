@@ -19,7 +19,7 @@ python src/servis.py        # backend arayüzünü dene (özet JSON + canlı ak�
 | `src/ayarlar.py` | Eğitim ve kıyas için ortak ayarlar |
 | `src/train.py` | DQN eğitimi |
 | `src/compare.py` | Sabit ışık vs AI kıyası |
-| `src/max_pressure.py` | Canlı akışı yöneten yöntem: yapay zekâ değil, kuyruğu uzun yöne yeşil yakar |
+| `src/max_pressure.py` | Canlı akışı yöneten ve `/ozet`te kıyaslanan yöntem: yapay zekâ değil, kuyruğu uzun yöne yeşil yakar |
 | `src/all_red.py` | Canlı akışın ve PPO'nun ortamı: 5 sn'de bir karar, 3 sn sarı + 1 sn all-red |
 | `src/dalgali_trafik.py` | Eğitim ve test için rastgele trafik üretir |
 | `src/ppo_egit.py` | PPO eğitimi (deney; yarıda kalırsa devam eder) |

@@ -19,8 +19,8 @@ SOZLESME = {
     "ad": "Diyarbakır - prototip kavşak",
     "senaryo": "varsayilan",
     "sabit": {"ort_bekleme_sn": 77.2, "ort_yolculuk_sn": 135.8, "gecen_arac": 2120},
-    "ai": {"ort_bekleme_sn": 23.9, "ort_yolculuk_sn": 76.2, "gecen_arac": 2189},
-    "fark_yuzde": {"bekleme": -69.1, "yolculuk": -43.9},
+    "ai": {"ort_bekleme_sn": 7.8, "ort_yolculuk_sn": 52.9, "gecen_arac": 2212},
+    "fark_yuzde": {"bekleme": -89.9, "yolculuk": -61.0},
 }
 YENI = {**SOZLESME, "ai": {"ort_bekleme_sn": 10.0, "ort_yolculuk_sn": 60.0, "gecen_arac": 2200}}
 
@@ -59,6 +59,23 @@ def test_tablodan_sozlesme_bicimi(istemci):
 def test_en_yeni_olcum_dosyadan_once_gelir(istemci, sonuclar):
     _dosya_yaz(sonuclar, SOZLESME)
     olcum_db.kaydet(SOZLESME)
+    olcum_db.kaydet(YENI)
+    assert istemci.get("/api/kavsaklar/1/ozet").json() == YENI
+
+
+def test_eski_tablodaki_dqn_olcumu_gosterilmez(istemci, sonuclar, gecici_veritabani):
+    """yontem sutunu olmayan eski tablo: satirlari DQN'in, Max Pressure sonucu diye sunulmamali."""
+    b = sqlite3.connect(gecici_veritabani)
+    with b:
+        b.execute(
+            "CREATE TABLE olcumler (id INTEGER PRIMARY KEY, kavsak_id INTEGER, senaryo TEXT, zaman TEXT,"
+            " sabit_bekleme REAL, sabit_yolculuk REAL, sabit_gecen INTEGER, ai_bekleme REAL, ai_yolculuk REAL,"
+            " ai_gecen INTEGER, fark_bekleme REAL, fark_yolculuk REAL)"
+        )
+        b.execute("INSERT INTO olcumler VALUES (1, 1, 'varsayilan', '', 77.2, 135.8, 2120, 23.9, 76.2, 2189, -69.1, -43.9)")
+    b.close()
+    _dosya_yaz(sonuclar, SOZLESME)
+    assert istemci.get("/api/kavsaklar/1/ozet").json() == SOZLESME
     olcum_db.kaydet(YENI)
     assert istemci.get("/api/kavsaklar/1/ozet").json() == YENI
 

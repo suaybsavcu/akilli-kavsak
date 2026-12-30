@@ -43,7 +43,7 @@ Tüm yollar `/api` altında. JSON döner.
 |---|---|---|---|---|
 | GET | `/api/health` | Servis ayakta mı | Yok | Yakup |
 | GET | `/api/kavsaklar` | Kayıtlı kavşak listesi | Yok | Atacan |
-| GET | `/api/kavsaklar/{id}/ozet` | Sabit ışık vs AI kıyas sonuçları | Yok | Yakup |
+| GET | `/api/kavsaklar/{id}/ozet` | Sabit ışık vs Max Pressure kıyas sonuçları | Yok | Yakup |
 | WS | `/api/ws/kavsaklar/{id}` | Canlı durum: aktif faz, şerit kuyrukları | Yok (salt okunur) | Yakup |
 | POST | `/api/simulasyonlar` | Yeni simülasyon başlat (senaryo seçerek) | **API anahtarı** | Rumet |
 | GET | `/api/simulasyonlar/{run_id}` | Çalışmanın durumu ve sonucu | Yok | Rumet |
@@ -81,10 +81,12 @@ API anahtarı istek başlığında gönderilir: `X-API-Key: ...`
   "ad": "Diyarbakır - prototip kavşak",
   "senaryo": "varsayilan",
   "sabit": {"ort_bekleme_sn": 77.2, "ort_yolculuk_sn": 135.8, "gecen_arac": 2120},
-  "ai":    {"ort_bekleme_sn": 23.9, "ort_yolculuk_sn": 76.2,  "gecen_arac": 2189},
-  "fark_yuzde": {"bekleme": -69.1, "yolculuk": -43.9}
+  "ai":    {"ort_bekleme_sn": 7.8, "ort_yolculuk_sn": 52.9, "gecen_arac": 2212},
+  "fark_yuzde": {"bekleme": -89.9, "yolculuk": -61.0}
 }
 ```
+
+`ai` alanı, canlı akışı da yöneten Max Pressure'ın sonucudur (bekçi açık, 5 sn'de bir karar, 3 sn sarı + 1 sn all-red). Alan adı, sözleşme bozulmasın diye `ai` kaldı.
 
 İsteğe bağlı `?senaryo=sabah_pik` ile başka bir senaryonun sonucu istenir; verilmezse `varsayilan`. Bilinmeyen senaryo `422` alır.
 

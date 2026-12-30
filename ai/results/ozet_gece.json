@@ -8,12 +8,12 @@
     "gecen_arac": 614
   },
   "ai": {
-    "ort_bekleme_sn": 12.7,
-    "ort_yolculuk_sn": 55.3,
-    "gecen_arac": 612
+    "ort_bekleme_sn": 2.8,
+    "ort_yolculuk_sn": 44.4,
+    "gecen_arac": 618
   },
   "fark_yuzde": {
-    "bekleme": -9.9,
-    "yolculuk": -3.1
+    "bekleme": -79.8,
+    "yolculuk": -22.1
   }
 }
