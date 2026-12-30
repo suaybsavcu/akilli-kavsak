@@ -199,3 +199,16 @@ def test_bekci_surekli_hata_verirse_de_iki_yon_yesil_alir():
         simdiki, _ = bekci.denetle(DB, simdiki, 50, "bozuk", zaman)
         gorulen.add(simdiki)
     assert gorulen == {DB, KG}
+
+
+def test_simdiki_faz_okunamazsa_da_iki_yon_yesil_alir():
+    """Sahada sinyalin durumu okunamayabilir. AI saglam olsa bile hicbir yon surekli kirmizi kalmamali."""
+    bekci, faz, gecen, son_yesil = b.Bekci(), DB, 0, {DB: 0, KG: 0}
+    for zaman in range(10, 1810, 10):
+        gecen += 10
+        onerilen = DB if zaman // 30 % 2 else KG
+        yeni, _ = bekci.denetle(onerilen, None, gecen, 1, zaman)
+        if yeni != faz:
+            faz, gecen = yeni, 0
+        son_yesil[faz] = zaman
+        assert zaman - min(son_yesil.values()) <= b.EN_FAZLA_KIRMIZI_SN
