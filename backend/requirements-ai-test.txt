@@ -1,5 +1,5 @@
 # Yalnizca tests/test_ai_gercek.py icin (CI: .github/workflows/ai-testi.yml).
-# Denenmis surumler; ai/requirements.txt'de surum yazmadigi icin burada sabit.
+# Ortak paketlerin surumu ai/requirements.txt ile ayni kalmali. Fark: torch'un CPU surumu ve SUMO'nun kendisi.
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.16.0+cpu
 stable-baselines3==2.9.2
