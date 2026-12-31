@@ -48,6 +48,7 @@ Yazma uçları `auth.py` içindeki `api_anahtari_gerekli` dependency'si ile koru
 | `olcum_db.py` | SQLite `olcumler` tablosu (`kavsaklar` ile aynı dosyada). Biten gerçek simülasyonlar buraya yazılır, sahte sonuçlar yazılmaz |
 | `routers/canli.py` | `WS /api/ws/kavsaklar/{id}`: canlı durum. `Origin` kontrolü ve bağlantı sınırları burada (IP başına aynı anda en fazla 5, toplam 100) |
 | `canli_yayin.py` | Tek bir simülasyonu ayrı süreçte çalıştırıp bütün izleyicilere dağıtır |
+| `routers/bekci.py` (Rumet) | Fail-safe bekçisinin durumu ve insan onayı: `GET /api/kavsaklar/{id}/bekci`, `POST .../bekci/onay` (anahtarla) |
 
 `/ozet` önce `olcumler` tablosundaki güncel yöntemin (Max Pressure) ölçümlerine, yoksa `ai/results/ozet_<senaryo>.json` dosyasına bakar. İkisi de yoksa `404` döner. Docker imajında `ai/` yoktur; `docker-compose.yml` yalnızca `ai/results/` klasörünü salt okunur bağlar.
 

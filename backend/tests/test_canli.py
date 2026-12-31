@@ -19,19 +19,19 @@ FRONTEND = "http://localhost:3000"
 
 
 # Kaynaklar modul duzeyinde: spawn ile acilan alt surec onlari adiyla bulur.
-def sayan_kaynak():
+def sayan_kaynak(_kilitli):
     n = 0
     while True:
         n += 10
         yield {"zaman_sn": n, "aktif_faz": "sari", "kaynak": "ai", "seritler": []}
 
 
-def acilamayan_kaynak():
+def acilamayan_kaynak(_kilitli):
     raise ImportError("SUMO kurulu degil")
     yield
 
 
-def biten_kaynak():
+def biten_kaynak(_kilitli):
     yield {"zaman_sn": 10}
 
 

@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from guvenlik import cors_ekle
-from routers import canli, health, kavsaklar, ozet, simulasyonlar
+from routers import bekci, canli, health, kavsaklar, ozet, simulasyonlar
 
 
 @asynccontextmanager
@@ -35,3 +35,4 @@ app.include_router(kavsaklar.router)
 app.include_router(ozet.router)
 app.include_router(simulasyonlar.router)
 app.include_router(canli.router)
+app.include_router(bekci.router)

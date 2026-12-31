@@ -138,3 +138,22 @@ def test_inat_eden_ai_diger_yonu_120_sn_bekletemez(servis):
         en_uzun = max(en_uzun, kirmizi)
     assert 1 in aksiyonlar
     assert en_uzun + 3 <= 120
+
+
+def test_simulasyon_basa_donunce_kilit_kendiliginden_acilmaz(servis, monkeypatch):
+    """Canli yayin saat basi yeniden baslar; K6 kilidini yalnizca insan acabilmeli."""
+    import canli_yayin
+
+    monkeypatch.setattr(canli_yayin, "_bekci", None)
+    monkeypatch.setattr(servis, "MaxPressure", lambda **_: SahteAI(lambda n: 9))  # hep gecersiz faz
+    akis = canli_yayin._ai_akisi()
+    ilk_tur = [next(akis) for _ in range(120)]
+    assert canli_yayin._kilitli_mi()
+
+    monkeypatch.setattr(servis, "MaxPressure", lambda **_: SahteAI(lambda n: 0))  # artik saglam
+    ikinci_tur = [next(akis) for _ in range(100)]
+    assert ilk_tur[-1]["zaman_sn"] == 1200 and ikinci_tur[0]["zaman_sn"] == 10
+    assert {m["kaynak"] for m in ikinci_tur} == {"sabit_yedek"}
+
+    canli_yayin._bekci.insan_onayi()
+    assert next(akis)["kaynak"] == "ai"

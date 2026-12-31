@@ -37,6 +37,8 @@ Aşağıdaki örneklerde `A` geçerli API anahtarını, `U` ise `http://localhos
 | 1.7 | Anahtar başlık yerine URL'de: `?api_key=$A` | `401` (anahtar URL'de **kabul edilmemeli**, çünkü loglara düşer) |
 | 1.8 | Eksik ve yanlış anahtar denemelerinde dönen mesaj | Birebir aynı olmalı |
 | 1.9 | `API_KEYS` boşken doğru biçimde bir istek | `401` (fail-closed) |
+| 1.10 | Anahtarsız insan onayı: `curl -i -X POST $U/api/kavsaklar/1/bekci/onay` | `401`, bekçi kilitliyse kilitli kalmalı |
+| 1.11 | Bekçi kilitli değilken anahtarla insan onayı | `409` |
 
 ## 2. Yetki ve veri erişimi (BOLA/IDOR)
 
